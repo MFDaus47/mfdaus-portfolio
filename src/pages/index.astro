@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import RacingLine from "../components/RacingLine.astro";
+import Picture from "../components/Picture.astro";
 import {
   site,
   hero,
@@ -8,12 +9,11 @@ import {
   blast,
   work,
   story,
-  leadership,
-  directedEvents,
-  awards,
-  certifications,
+  srn,
+  achievements,
   education,
   flags,
+  photos,
 } from "../content";
 
 const cvLink = site.cvPdfReady ? site.cvPdfHref : site.cvHref;
@@ -24,6 +24,12 @@ const kindLabel: Record<string, string> = {
   freelance: "Live / freelance",
   personal: "Personal",
 };
+
+const hasMore =
+  achievements.awards.more.length +
+    achievements.leadership.more.length +
+    achievements.community.more.length >
+  0;
 ---
 
 <Base>
@@ -31,17 +37,27 @@ const kindLabel: Record<string, string> = {
     <RacingLine />
     <main id="main">
       <section class="hero wrap" id="grid" aria-labelledby="name">
-        <p class="kicker">{hero.kicker}</p>
-        <h1 id="name">{hero.name}</h1>
-        <p class="statement">{hero.statement}</p>
-        <p class="hero-meta">
-          <span>{hero.location}</span>
-          <span>{hero.status}</span>
-        </p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="#blast">View work</a>
-          <a class="btn btn-ghost" href={cvLink}>Download CV</a>
-          <a class="btn btn-ghost" href={site.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
+        <div class="hero-grid">
+          <div>
+            <p class="kicker">{hero.kicker}</p>
+            <h1 id="name">{hero.name}</h1>
+            <p class="statement">{hero.statement}</p>
+            <p class="hero-meta">
+              <span>{hero.location}</span>
+              <span>{hero.status}</span>
+            </p>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="#blast">View work</a>
+              <a class="btn btn-ghost" href={cvLink}>Download CV</a>
+              <a class="btn btn-ghost" href={site.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
+            </div>
+          </div>
+          <Picture
+            photo={hero.photo}
+            eager={true}
+            sizes="(max-width: 800px) 100vw, 520px"
+            class="hero-photo"
+          />
         </div>
         <div class="telemetry" aria-label="Verified figures">
           {telemetry.map((row) => (
@@ -80,11 +96,6 @@ const kindLabel: Record<string, string> = {
               <h3 style="margin-top: 24px;">Result</h3>
               <p>{blast.result}</p>
               <p>{blast.teammates.text}</p>
-              {showNotes && blast.teammates.placeholder && (
-                <div class="callout placeholder" role="note">
-                  {blast.teammates.note}
-                </div>
-              )}
             </div>
             {showPhotoSlots && (
               <div class="photos">
@@ -157,6 +168,10 @@ const kindLabel: Record<string, string> = {
               <p>{story.cimb.body}</p>
             </div>
             <div>
+              <Picture
+                photo={story.leadPhoto}
+                sizes="(max-width: 800px) 100vw, 540px"
+              />
               <div class="video-wrap" data-youtube={story.youtube.id} data-start={String(story.youtube.start)}>
                 <button class="video-facade" type="button">
                   Load speech from YouTube (2:37:40)
@@ -164,82 +179,110 @@ const kindLabel: Record<string, string> = {
               </div>
             </div>
           </div>
+          <div class="story-gallery">
+            {story.gallery.map((photo) => (
+              <Picture photo={photo} sizes="(max-width: 800px) 100vw, 280px" />
+            ))}
+          </div>
         </div>
       </section>
 
-      <section class="section" id="leadership">
+      <section class="section" id="achievements">
         <div class="wrap">
           <div class="section-head">
             <span class="sector">S05</span>
-            <h2>Leadership</h2>
+            <h2>Achievements</h2>
           </div>
-          {leadership.map((block) => (
-            <div class="lead-block">
-              <h3>{block.org}</h3>
-              {block.roles.map((role) => (
-                <p class="role-row">
-                  <strong>{role.title}</strong>
-                  <span class="dates"> · {role.dates}</span>
-                  {role.note && <span> — {role.note}</span>}
-                </p>
-              ))}
-            </div>
-          ))}
-          {directedEvents.items.length > 0 &&
-            directedEvents.items.map((ev) => (
-              <p class="role-row">
-                <strong>{ev.name}</strong>
-                <span class="dates"> · {ev.dates}</span>
-                <span> — {ev.role}</span>
-              </p>
-            ))}
-          {showNotes && directedEvents.placeholder && directedEvents.items.length === 0 && (
-            <div class="callout placeholder" role="note">
-              {directedEvents.note}
-            </div>
-          )}
-        </div>
-      </section>
 
-      <section class="section" id="awards">
-        <div class="wrap">
-          <div class="section-head">
-            <span class="sector">S06</span>
-            <h2>Awards</h2>
-          </div>
+          <h3>Awards</h3>
           <ul class="award-list">
-            {awards.map((a) => (
+            {achievements.awards.featured.map((a) => (
               <li>
                 <span>{a.title}</span>
                 <span class="meta">{a.meta}</span>
               </li>
             ))}
           </ul>
-          {(certifications.items.length > 0 || (showNotes && certifications.placeholder)) && (
-            <h3 style="margin-top: 32px;">Certifications</h3>
-          )}
-          {certifications.items.length > 0 && (
-            <ul class="cert-list">
-              {certifications.items.map((c) => (
-                <li>
-                  <span>{c.title}</span>
-                  <span class="meta">{c.issuer} · {c.year}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          {showNotes && certifications.placeholder && certifications.items.length === 0 && (
-            <p class="callout placeholder" role="note">{certifications.note}</p>
-          )}
-          {education.length > 0 && (
-            <ul class="award-list" style="margin-top: 16px;">
-              {education.map((ed) => (
-                <li>
-                  <span>{ed.programme} · {ed.school}</span>
-                  <span class="meta">{ed.dates}{ed.meta ? ` · ${ed.meta}` : ""}</span>
-                </li>
-              ))}
-            </ul>
+
+          <h3 class="block-title">Leadership</h3>
+          <div class="lead-block">
+            <p class="org">{srn.org}</p>
+            {srn.roles.map((role) => {
+              const year =
+                role.dates ||
+                (role.title.startsWith("Appointed President") ? srn.presidentYear : "");
+              return (
+                <p class="role-row">
+                  <strong>{role.title}</strong>
+                  {year ? <span class="dates"> · {year}</span> : null}
+                </p>
+              );
+            })}
+          </div>
+          <ul class="award-list">
+            {achievements.leadership.featured.map((a) => (
+              <li>
+                <span>{a.title}</span>
+                <span class="meta">{a.meta}</span>
+              </li>
+            ))}
+          </ul>
+
+          <h3 class="block-title">Community</h3>
+          <ul class="award-list">
+            {achievements.community.featured.map((a) => (
+              <li>
+                <span>{a.title}</span>
+                <span class="meta">{a.meta}</span>
+              </li>
+            ))}
+          </ul>
+
+          <ul class="award-list">
+            {education.map((ed) => (
+              <li>
+                <span>{ed.programme} · {ed.school}</span>
+                <span class="meta">{ed.dates}{ed.meta ? ` · ${ed.meta}` : ""}</span>
+              </li>
+            ))}
+          </ul>
+
+          {hasMore && (
+            <details class="more">
+              <summary>More campus and community</summary>
+              <h3 class="block-title">Awards</h3>
+              <ul class="award-list">
+                {achievements.awards.more.map((a) => (
+                  <li>
+                    <span>{a.title}</span>
+                    <span class="meta">{a.meta}</span>
+                  </li>
+                ))}
+              </ul>
+              <h3 class="block-title">Leadership</h3>
+              <ul class="award-list">
+                {achievements.leadership.more.map((a) => (
+                  <li>
+                    <span>{a.title}</span>
+                    <span class="meta">{a.meta}</span>
+                  </li>
+                ))}
+              </ul>
+              <h3 class="block-title">Community</h3>
+              <ul class="award-list">
+                {achievements.community.more.map((a) => (
+                  <li>
+                    <span>{a.title}</span>
+                    <span class="meta">{a.meta}</span>
+                  </li>
+                ))}
+              </ul>
+              <Picture
+                photo={photos.ministry}
+                sizes="(max-width: 800px) 100vw, 640px"
+                class="ministry-pic"
+              />
+            </details>
           )}
         </div>
       </section>
@@ -247,7 +290,7 @@ const kindLabel: Record<string, string> = {
       <section class="section" id="contact">
         <div class="wrap">
           <div class="section-head">
-            <span class="sector">S07</span>
+            <span class="sector">S06</span>
             <h2>Contact</h2>
           </div>
           <p class="lede">Email, LinkedIn, or GitHub.</p>
@@ -261,9 +304,7 @@ const kindLabel: Record<string, string> = {
     </main>
     <footer class="site-footer">
       <div class="wrap">
-        <p>
-          {site.shortName} · Kluang, Johor.
-        </p>
+        <p>{site.shortName} · Kluang, Johor.</p>
       </div>
     </footer>
   </div>

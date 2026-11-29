@@ -6,8 +6,8 @@ import {
   blast,
   work,
   story,
-  leadership,
-  awards,
+  srn,
+  achievements,
   education,
   telemetry,
   flags,
@@ -57,7 +57,7 @@ const showNotes = flags.showPlaceholders || import.meta.env.DEV;
 
     <h2>Featured project</h2>
     <p>
-      <strong>{blast.name}</strong> — {blast.fullName} ({blast.dates}). {blast.summary} Role: {blast.role.text} Tech: {blast.tech.join(", ")}. {blast.result}
+      <strong>{blast.name}</strong> — {blast.fullName} ({blast.dates}). {blast.summary} Role: {blast.role.text} {blast.teammates.text} Tech: {blast.tech.join(", ")}. {blast.result}
     </p>
 
     <h2>Work</h2>
@@ -76,20 +76,38 @@ const showNotes = flags.showPlaceholders || import.meta.env.DEV;
     <p>{story.cimb.title}: {story.cimb.body}</p>
 
     <h2>Leadership</h2>
-    {leadership.map((block) => (
-      <p>
-        <strong>{block.org}</strong>
-        {block.roles.map((r) => (
+    <p>
+      <strong>{srn.org}</strong>
+      {srn.roles.map((r) => {
+        const year = r.dates || (r.title.startsWith("Appointed President") ? srn.presidentYear : "");
+        return (
           <span>
-            <br />{r.title} ({r.dates}){r.note ? ` — ${r.note}` : ""}
+            <br />{r.title}{year ? ` (${year})` : ""}
           </span>
-        ))}
+        );
+      })}
+    </p>
+    {achievements.leadership.featured.map((a) => (
+      <p>
+        <strong>{a.title}</strong> — {a.meta}
+      </p>
+    ))}
+    {achievements.leadership.more.map((a) => (
+      <p>
+        <strong>{a.title}</strong> — {a.meta}
       </p>
     ))}
 
     <h2>Awards</h2>
     <ul>
-      {awards.map((a) => (
+      {[...achievements.awards.featured, ...achievements.awards.more].map((a) => (
+        <li>{a.title} — {a.meta}</li>
+      ))}
+    </ul>
+
+    <h2>Community</h2>
+    <ul>
+      {[...achievements.community.featured, ...achievements.community.more].map((a) => (
         <li>{a.title} — {a.meta}</li>
       ))}
     </ul>

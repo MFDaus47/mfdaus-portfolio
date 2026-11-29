@@ -1,0 +1,40 @@
+---
+import type { Photo } from "../content";
+
+interface Props {
+  photo: Photo;
+  eager?: boolean;
+  sizes?: string;
+  class?: string;
+}
+
+const {
+  photo,
+  eager = false,
+  sizes = "(max-width: 800px) 100vw, 720px",
+  class: className,
+} = Astro.props;
+
+const srcset = (ext: string) =>
+  photo.variants.map((v) => `/photos/${photo.id}-${v.file}.${ext} ${v.w}w`).join(", ");
+
+const fallback = `/photos/${photo.id}-${photo.variants[photo.variants.length - 1].file}.jpg`;
+---
+
+<figure class:list={["pic", className]}>
+  <picture>
+    <source type="image/avif" srcset={srcset("avif")} sizes={sizes} />
+    <source type="image/webp" srcset={srcset("webp")} sizes={sizes} />
+    <img
+      src={fallback}
+      alt={photo.alt}
+      width={photo.width}
+      height={photo.height}
+      loading={eager ? "eager" : "lazy"}
+      decoding={eager ? "sync" : "async"}
+      fetchpriority={eager ? "high" : "low"}
+      sizes={sizes}
+    />
+  </picture>
+  <figcaption>{photo.caption}</figcaption>
+</figure>

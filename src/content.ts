@@ -1,11 +1,8 @@
 /**
  * Single content file for the MFDaus portfolio.
- * Edit copy here. Do not invent facts in templates.
- *
- * Source note: the attached research brief was not present in this environment.
- * Facts below are limited to the build brief plus public sources (LinkedIn
- * /in/mfdaus, The Star 15 Oct 2025, GitHub MFDaus47, UTHM convocation dates).
- * Items marked PLACEHOLDER must be filled by Muhammad Firdaus.
+ * Public copy only. Do not invent facts. Do not publish IC numbers,
+ * matric numbers, activity transcripts, or certificate scans.
+ * Tailor-Ease is excluded.
  */
 
 export const site = {
@@ -13,23 +10,96 @@ export const site = {
   shortName: "MFDaus",
   title: "Muhammad Firdaus — Back-end developer",
   description:
-    "Portfolio of Muhammad Firdaus (MFDaus), Malaysian IT student and aspiring back-end developer. CIMB ASEAN Scholar, UTHM. Featured work: B.L.A.S.T, freelance back-end, campus systems.",
+    "Portfolio of Muhammad Firdaus (MFDaus), Malaysian IT student and aspiring back-end developer. CIMB ASEAN Scholar. Bachelor of Information Technology with Honours, UTHM. Featured work: B.L.A.S.T.",
   url: "https://mfdaus.dev",
   locale: "en_MY",
-  ogImage: "/og.svg",
+  ogImage: "/photos/convocation-speech-1200.jpg",
   email: "mfdaus3158@gmail.com",
   linkedin: "https://www.linkedin.com/in/mfdaus/",
   github: "https://github.com/MFDaus47",
   cvHref: "/cv",
   cvPdfHref: "/cv/Muhammad-Firdaus-CV.pdf",
-  /** Set true once public/cv/Muhammad-Firdaus-CV.pdf is added. */
   cvPdfReady: false,
 };
 
-/** Unfilled copy notes. Leave false for public builds. Dev also shows them. */
 export const flags = {
   showPlaceholders: false,
 };
+
+export type Photo = {
+  id: string;
+  alt: string;
+  caption: string;
+  width: number;
+  height: number;
+  variants: { file: number; w: number }[];
+};
+
+export const photos = {
+  speech: {
+    id: "convocation-speech",
+    alt: "Muhammad Firdaus in academic dress speaking at the podium during UTHM’s 25th Convocation in Dewan Sultan Ibrahim.",
+    caption: "Graduate representative speech, Istiadat Konvokesyen ke-25, Dewan Sultan Ibrahim, 6 December 2025.",
+    width: 1600,
+    height: 1066,
+    variants: [
+      { file: 800, w: 800 },
+      { file: 1200, w: 1200 },
+      { file: 1600, w: 1600 },
+    ],
+  },
+  stage: {
+    id: "anugerah-canselor-stage",
+    alt: "UTHM TV broadcast still of Muhammad Firdaus on stage, captioned Anugerah Canselor, Diploma Teknologi Maklumat.",
+    caption: "Anugerah Canselor, Muhammad Firdaus, Diploma Teknologi Maklumat. UTHM TV, 25th Convocation.",
+    width: 1600,
+    height: 738,
+    variants: [
+      { file: 800, w: 800 },
+      { file: 1200, w: 1200 },
+      { file: 1600, w: 1600 },
+    ],
+  },
+  medal: {
+    id: "canselor-medal",
+    alt: "Chancellor’s Award medal in its presentation box.",
+    caption: "Chancellor’s Award medal.",
+    width: 602,
+    height: 1190,
+    variants: [{ file: 800, w: 602 }],
+  },
+  cimbBoard: {
+    id: "cimb-award-board",
+    alt: "CIMB ASEAN Scholarship Award 2025 board naming Muhammad Firdaus for Bachelor of Information Technology.",
+    caption: "CIMB ASEAN Scholarship Award 2025, Bachelor of Information Technology.",
+    width: 800,
+    height: 1422,
+    variants: [{ file: 800, w: 800 }],
+  },
+  cimbGroup: {
+    id: "cimb-scholars-group",
+    alt: "Group photograph from the CIMB ASEAN Scholarship 10th-anniversary event with the 2025 scholars.",
+    caption: "CIMB ASEAN Scholarship 2025 scholars, 10th-anniversary event.",
+    width: 1600,
+    height: 1067,
+    variants: [
+      { file: 800, w: 800 },
+      { file: 1200, w: 1200 },
+      { file: 1600, w: 1600 },
+    ],
+  },
+  ministry: {
+    id: "ministry-higher-education",
+    alt: "Five people standing together at the Ministry of Higher Education.",
+    caption: "At the Ministry of Higher Education.",
+    width: 1200,
+    height: 675,
+    variants: [
+      { file: 800, w: 800 },
+      { file: 1200, w: 1200 },
+    ],
+  },
+} as const satisfies Record<string, Photo>;
 
 export const hero = {
   name: "Muhammad Firdaus",
@@ -38,13 +108,14 @@ export const hero = {
     "I build back-end systems that keep people on course — from live platforms for Johor STEM Hub and ScholarshipInfoMY to a wearable that lets visually impaired sprinters run without a guide.",
   location: "Kluang, Johor, Malaysia",
   status: "Open to internships and junior back-end roles",
+  photo: photos.speech,
 };
 
 export const telemetry = [
   { id: "cgpa", label: "Diploma CGPA", value: "3.78", note: "UTHM, Information Technology" },
   { id: "dean", label: "Dean's List", value: "Every semester", note: "Diploma" },
   { id: "cimb", label: "CIMB ASEAN Scholar", value: "1 of 11", note: "Asia, 2025 cohort" },
-  { id: "idrive", label: "iDRIVE 2024", value: "Gold · Top 5", note: "B.L.A.S.T" },
+  { id: "idrive", label: "iDRIVE 2024", value: "Gold", note: "B.L.A.S.T · 15 July 2024" },
   { id: "letters", label: "Official letters", value: "~200", note: "SRN UTHM documentation" },
 ] as const;
 
@@ -61,16 +132,21 @@ export const blast = {
     "BLAST is a team-built wearable belt. A Python program on a Raspberry Pi uses OpenCV to detect the lane, then issues directional audio through earphones so the runner can correct course without a sighted guide.",
   tech: ["Python", "OpenCV", "Raspberry Pi"],
   result:
-    "Gold and Top 5 at iDRIVE 2024. Computer vision on a device a sprinter actually wears.",
+    "iDRIVE 2024 Gold Award, certificate dated 15 July 2024, UTHM.",
   role: {
     placeholder: false,
     text: "Main developer of the Python program that runs on the Raspberry Pi — OpenCV lane detection and the directional-audio logic.",
   },
   teammates: {
-    placeholder: true,
-    text: "Team project.",
-    note: "Add teammate names and what each person owned.",
-    names: [] as string[],
+    placeholder: false,
+    text: "Team: Muhammad Firdaus, Iskandar Dzulkarnain bin Abdullah, Auji Amalin binti Adam, Shelena Soosay Nathan.",
+    note: "",
+    names: [
+      "Muhammad Firdaus",
+      "Iskandar Dzulkarnain bin Abdullah",
+      "Auji Amalin binti Adam",
+      "Shelena Soosay Nathan",
+    ],
   },
   photos: [
     {
@@ -80,7 +156,7 @@ export const blast = {
     },
     {
       id: "idrive",
-      alt: "Placeholder for a photo of the BLAST team at iDRIVE 2024 with Gold and Top 5 recognition.",
+      alt: "Placeholder for a photo of the BLAST team at iDRIVE 2024 with the Gold Award.",
       caption: "iDRIVE 2024 — add photo",
     },
     {
@@ -124,9 +200,8 @@ export const work: WorkItem[] = [
     kind: "freelance",
     title: "Back-end developer",
     org: "Johor STEM Hub",
-    dates: "Diploma years",
-    summary:
-      "Freelance back-end work for Johor STEM Hub, done during diploma studies.",
+    dates: "",
+    summary: "Freelance back-end work for Johor STEM Hub, done during diploma studies.",
     stack: [],
     stackConfirmed: false,
     placeholder: true,
@@ -151,8 +226,7 @@ export const work: WorkItem[] = [
     title: "EventVista",
     org: "Personal",
     dates: "",
-    summary:
-      "Self-taught event management system.",
+    summary: "Self-taught event management system.",
     stack: [],
     stackConfirmed: false,
     placeholder: true,
@@ -164,8 +238,7 @@ export const work: WorkItem[] = [
     title: "Volunteer Link UTHM",
     org: "Personal · UTHM",
     dates: "",
-    summary:
-      "Campus volunteer-matching project.",
+    summary: "Campus volunteer-matching project.",
     stack: [],
     stackConfirmed: false,
     placeholder: true,
@@ -178,7 +251,7 @@ export const work: WorkItem[] = [
     org: "Personal",
     dates: "2025",
     summary:
-      "Cost estimator for Malaysians travelling out of state for the first time — interviews and event sessions. Written after the CIMB interview trip from Johor to Kuala Lumpur on public transport.",
+      "Cost estimator for Malaysians travelling out of state for the first time — interviews and event sessions.",
     stack: ["TypeScript", "React", "Vite", "Express", "MongoDB", "Docker"],
     stackConfirmed: true,
     href: "https://github.com/MFDaus47/FirstTrip-MY",
@@ -188,11 +261,12 @@ export const work: WorkItem[] = [
 export const story = {
   sector: "S04",
   title: "Anugerah Canselor",
-  date: "11 December 2025",
-  awardNote: "Highest diploma award at UTHM’s 25th convocation.",
-  role: "Graduates’ Representative",
+  date: "6 December 2025",
+  awardNote:
+    "Chancellor’s Award, Diploma in Information Technology, UTHM 25th Convocation (Istiadat Konvokesyen ke-25).",
+  role: "Graduate representative",
   speech:
-    "Spoke for the diploma graduates: juggling part-time work, an uncle who paid the registration fees, and the line that closed the speech — KITA BAGI JADI!",
+    "Gave the graduates’ speech that day — a day-school student from Kluang whose first-choice university was UTHM.",
   youtube: {
     id: "CBR4aG124AE",
     start: 9460,
@@ -201,85 +275,105 @@ export const story = {
   },
   cimb: {
     title: "CIMB ASEAN Scholarship 2025",
-    body: "One of 11 scholars in Asia, from more than 6,000 applicants. The award funds the Bachelor of Information Technology at UTHM (2025–2028).",
+    body: "One of 11 scholars in Asia. The award supports the Bachelor of Information Technology with Honours at UTHM (since March 2025).",
   },
+  leadPhoto: photos.stage,
+  gallery: [photos.medal, photos.cimbBoard, photos.cimbGroup],
 };
 
-export const leadership = [
-  {
-    org: "Sekretariat Rukun Negara UTHM",
-    roles: [
-      { title: "President", dates: "Dec 2024 – present" },
-      { title: "Vice Chairman 1", dates: "Nov 2023 – Dec 2024" },
-      { title: "Deputy Secretary", dates: "Dec 2022 – May 2025", note: "Incoming and outgoing mail, letter templates, roughly 200 official letters." },
-    ],
-  },
-  {
-    org: "Student Leadership Council (Majlis Kepimpinan Pelajar), Kolej Kediaman Kampus Pagoh",
-    roles: [
-      { title: "Vice Chairman 1", dates: "Sep 2023 – Aug 2024", note: "Oversaw subdivisions and Exco teams for student welfare and programmes." },
-    ],
-  },
-  {
-    org: "Student Parliamentary taskforce (Majlis Pelaksana Dewan Perwakilan Mahasiswa)",
-    roles: [
+export const srn = {
+  org: "Sekretariat Rukun Negara (SRN) UTHM",
+  roles: [
+    { title: "Deputy Secretary", dates: "2022/2023" },
+    { title: "Deputy President I", dates: "2023/2024" },
+    {
+      title: "Appointed President; stepped back to Deputy Secretary",
+      dates: "",
+    },
+  ],
+  /** Editable. Leave empty until the appointment year is confirmed. */
+  presidentYear: "",
+};
+
+export type AchievementItem = {
+  title: string;
+  meta: string;
+};
+
+export const achievements = {
+  awards: {
+    featured: [
       {
-        title: "Vice Head of Hall Management",
-        dates: "Sep 2023 – Aug 2024",
-        note: "Planning and running Student Parliamentary activity. Nominated by the Chief Minister of Johor.",
+        title: "Chancellor’s Award (Anugerah Canselor)",
+        meta: "Diploma in Information Technology · UTHM 25th Convocation · 6 Dec 2025",
       },
-    ],
+      {
+        title: "CIMB ASEAN Scholarship",
+        meta: "2025 · 1 of 11 in Asia · Bachelor of Information Technology with Honours",
+      },
+      {
+        title: "iDRIVE Gold Award",
+        meta: "B.L.A.S.T · UTHM · 15 July 2024",
+      },
+    ] satisfies AchievementItem[],
+    more: [
+      { title: "Dean’s List", meta: "Every semester · Diploma, UTHM" },
+      { title: "Winner, SDGs Idea Project", meta: "Global Goals Youth" },
+      { title: "SPM", meta: "8A · SMK Sultan Abdul Jalil" },
+    ] satisfies AchievementItem[],
   },
-  {
-    org: "Johor Youth Ambassador",
-    roles: [{ title: "Ambassador", dates: "Current" }],
+  leadership: {
+    featured: [
+      {
+        title: "Vice President I, Residential College Student Leadership Council (MPP Kolej Kediaman)",
+        meta: "Pagoh Campus",
+      },
+      {
+        title: "Deputy Head of Unit, Student Representative Council",
+        meta: "Dewan Perwakilan Mahasiswa",
+      },
+    ] satisfies AchievementItem[],
+    more: [
+      {
+        title: "Registration Secretariat",
+        meta: "MHS Residential College",
+      },
+      {
+        title: "Committee, Bajurity: Recycle for Charity",
+        meta: "6 January 2023",
+      },
+    ] satisfies AchievementItem[],
   },
-];
-
-export const directedEvents = {
-  placeholder: true,
-  note: "Add events directed (name, date, role).",
-  items: [] as { name: string; dates: string; role: string }[],
-};
-
-export const awards = [
-  {
-    title: "Anugerah Canselor",
-    meta: "UTHM · 11 Dec 2025 · highest diploma award",
+  community: {
+    featured: [
+      {
+        title: "Johor Unity Ambassador (Duta Perpaduan Johor)",
+        meta: "Jabatan Perpaduan Negara dan Integrasi Nasional Negeri Johor",
+      },
+      {
+        title: "Delegate, Asia World Peace Summit",
+        meta: "30 March 2023",
+      },
+    ] satisfies AchievementItem[],
+    more: [
+      { title: "Global Peace Initiator", meta: "Global Goals Youth" },
+      {
+        title: "Participant, Johor International Youth Conference 2023",
+        meta: "7 October 2023 · Persada Johor International Convention Centre",
+      },
+      {
+        title: "Secretariat, Debat & Pidato Piala Menteri Besar Johor",
+        meta: "Institut Dato’ Onn",
+      },
+    ] satisfies AchievementItem[],
   },
-  {
-    title: "CIMB ASEAN Scholarship",
-    meta: "2025 · 1 of 11 scholars in Asia",
-  },
-  {
-    title: "iDRIVE Gold and Top 5",
-    meta: "2024 · B.L.A.S.T",
-  },
-  {
-    title: "Dean’s List",
-    meta: "Every semester · Diploma IT, UTHM",
-  },
-  {
-    title: "Diploma in Information Technology",
-    meta: "CGPA 3.78 · UTHM · 2022–2024",
-  },
-  {
-    title: "SPM",
-    meta: "8A · SMK Sultan Abdul Jalil",
-  },
-];
-
-export const certifications = {
-  placeholder: true,
-  note: "Add certifications (name, issuer, year).",
-  items: [] as { title: string; issuer: string; year: string }[],
 };
 
 export const education = [
   {
     school: "Universiti Tun Hussein Onn Malaysia",
-    programme: "Bachelor of Information Technology",
-    dates: "2025 – 2028",
+    programme: "Bachelor of Information Technology with Honours",
+    dates: "Since March 2025",
   },
   {
     school: "Universiti Tun Hussein Onn Malaysia",
@@ -293,8 +387,7 @@ export const nav = [
   { href: "#blast", label: "BLAST" },
   { href: "#work", label: "Work" },
   { href: "#story", label: "Story" },
-  { href: "#leadership", label: "Leadership" },
-  { href: "#awards", label: "Awards" },
+  { href: "#achievements", label: "Achievements" },
   { href: "#contact", label: "Contact" },
 ] as const;
 
@@ -303,9 +396,8 @@ export const sectors = [
   { id: "blast", href: "#blast", mark: "S02", label: "BLAST" },
   { id: "work", href: "#work", mark: "S03", label: "Work" },
   { id: "story", href: "#story", mark: "S04", label: "Story" },
-  { id: "leadership", href: "#leadership", mark: "S05", label: "Lead" },
-  { id: "awards", href: "#awards", mark: "S06", label: "Awards" },
-  { id: "contact", href: "#contact", mark: "S07", label: "Pit" },
+  { id: "achievements", href: "#achievements", mark: "S05", label: "Awards" },
+  { id: "contact", href: "#contact", mark: "S06", label: "Pit" },
 ] as const;
 
 export const excluded = ["Tailor-Ease"] as const;
