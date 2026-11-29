@@ -1,0 +1,72 @@
+---
+import { sectors } from "../content";
+---
+
+<aside class="racing-rail" aria-hidden="true">
+  <svg viewBox="0 0 28 800" preserveAspectRatio="none">
+    <line class="line-track" x1="14" y1="0" x2="14" y2="800" />
+    <line class="line-live" id="racing-progress" x1="14" y1="0" x2="14" y2="800" pathLength="1" />
+  </svg>
+</aside>
+<nav class="sector-skip wrap" aria-label="Section markers">
+  <ol>
+    {sectors.map((s) => (
+      <li>
+        <a href={s.href}><span>{s.mark}</span> {s.label}</a>
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .sector-skip {
+    padding: 12px 0 0;
+  }
+
+  .sector-skip ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .sector-skip a {
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .sector-skip span {
+    font-family: var(--mono);
+    color: var(--accent);
+  }
+
+  .sector-skip a:hover {
+    color: var(--text);
+  }
+</style>
+
+<script>
+  const line = document.getElementById("racing-progress") as SVGLineElement | null;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function paint() {
+    if (!line) return;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const p = max > 0 ? window.scrollY / max : 0;
+    line.style.strokeDasharray = "1";
+    line.style.strokeDashoffset = String(1 - p);
+  }
+
+  if (line) {
+    if (reduce) {
+      line.style.strokeDashoffset = "0";
+    } else {
+      paint();
+      window.addEventListener("scroll", paint, { passive: true });
+      window.addEventListener("resize", paint);
+    }
+  }
+</script>

@@ -1,0 +1,94 @@
+---
+import Base from "../layouts/Base.astro";
+import {
+  site,
+  hero,
+  blast,
+  work,
+  story,
+  leadership,
+  awards,
+  education,
+  telemetry,
+} from "../content";
+---
+
+<Base title={`${site.name} — CV`} description={`Printable CV for ${site.name}.`} bodyClass="cv-page">
+  <main id="main" class="cv-sheet">
+    <p class="no-print">
+      <a href="/">Back to site</a>
+      · Use the browser print dialog to save a PDF.
+      {site.cvPdfReady ? (
+        <span>
+          · <a href={site.cvPdfHref}>Download PDF</a>
+        </span>
+      ) : (
+        <span> · PLACEHOLDER: add public/cv/Muhammad-Firdaus-CV.pdf then set cvPdfReady in content.ts</span>
+      )}
+    </p>
+    <h1>{site.name}</h1>
+    <p>{hero.kicker}</p>
+    <p>
+      <a href={`mailto:${site.email}`}>{site.email}</a> ·
+      <a href={site.linkedin}>LinkedIn</a> ·
+      <a href={site.github}>GitHub</a>
+    </p>
+    <p>{hero.statement}</p>
+
+    <h2>Figures</h2>
+    <ul>
+      {telemetry.map((t) => (
+        <li>{t.label}: {t.value} ({t.note})</li>
+      ))}
+    </ul>
+
+    <h2>Education</h2>
+    <ul>
+      {education.map((ed) => (
+        <li>
+          {ed.programme}, {ed.school} ({ed.dates})
+          {ed.meta ? ` — ${ed.meta}` : ""}
+        </li>
+      ))}
+    </ul>
+
+    <h2>Featured project</h2>
+    <p>
+      <strong>{blast.name}</strong> — {blast.fullName} ({blast.dates}). {blast.summary} Role: {blast.role.text} Tech: {blast.tech.join(", ")}. {blast.result}
+    </p>
+
+    <h2>Work</h2>
+    {work.map((item) => (
+      <p>
+        <strong>{item.title}</strong> · {item.org} · {item.dates}<br />
+        {item.summary}
+        {item.stackConfirmed ? ` Stack: ${item.stack.join(", ")}.` : ""}
+      </p>
+    ))}
+
+    <h2>Story</h2>
+    <p>
+      {story.title}, {story.date}. {story.awardNote} {story.role}. {story.speech}
+    </p>
+    <p>{story.cimb.title}: {story.cimb.body}</p>
+
+    <h2>Leadership</h2>
+    {leadership.map((block) => (
+      <p>
+        <strong>{block.org}</strong>
+        {block.roles.map((r) => (
+          <span>
+            <br />{r.title} ({r.dates}){r.note ? ` — ${r.note}` : ""}
+          </span>
+        ))}
+      </p>
+    ))}
+
+    <h2>Awards</h2>
+    <ul>
+      {awards.map((a) => (
+        <li>{a.title} — {a.meta}</li>
+      ))}
+    </ul>
+  </main>
+</Base>

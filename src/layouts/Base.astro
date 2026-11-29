@@ -1,0 +1,84 @@
+---
+import "@fontsource/barlow-condensed/latin-600.css";
+import "@fontsource/barlow-condensed/latin-700.css";
+import "@fontsource-variable/source-sans-3/wght.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "../styles/global.css";
+import { site, nav } from "../content";
+
+interface Props {
+  title?: string;
+  description?: string;
+  bodyClass?: string;
+}
+
+const { title = site.title, description = site.description, bodyClass = "" } = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.url).toString();
+const og = new URL(site.ogImage, site.url).toString();
+---
+
+<!doctype html>
+<html lang="en-MY">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:site_name" content={site.shortName} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og} />
+    <meta name="theme-color" content="#10100e" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="robots" content="index,follow" />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Person",
+      name: site.name,
+      alternateName: site.shortName,
+      jobTitle: "Back-end developer",
+      email: site.email,
+      url: site.url,
+      sameAs: [site.linkedin, site.github],
+      alumniOf: {
+        "@type": "CollegeOrUniversity",
+        name: "Universiti Tun Hussein Onn Malaysia",
+      },
+    })} />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/">{site.shortName}</a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" id="nav-toggle">
+          Menu
+        </button>
+        <nav class="nav" id="site-nav" aria-label="Primary">
+          {nav.map((item) => (
+            <a href={`/${item.href}`}>{item.label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <slot />
+    <script>
+      const toggle = document.getElementById("nav-toggle");
+      const nav = document.getElementById("site-nav");
+      toggle?.addEventListener("click", () => {
+        const open = nav?.classList.toggle("is-open");
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    </script>
+  </body>
+</html>

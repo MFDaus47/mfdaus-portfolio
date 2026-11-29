@@ -1,0 +1,257 @@
+---
+import Base from "../layouts/Base.astro";
+import RacingLine from "../components/RacingLine.astro";
+import {
+  site,
+  hero,
+  telemetry,
+  blast,
+  work,
+  story,
+  leadership,
+  directedEvents,
+  awards,
+  certifications,
+  education,
+} from "../content";
+
+const cvLink = site.cvPdfReady ? site.cvPdfHref : site.cvHref;
+const kindLabel: Record<string, string> = {
+  current: "Current",
+  freelance: "Live / freelance",
+  personal: "Personal",
+};
+---
+
+<Base>
+  <div class="page">
+    <RacingLine />
+    <main id="main">
+      <section class="hero wrap" id="grid" aria-labelledby="name">
+        <p class="kicker">{hero.kicker}</p>
+        <h1 id="name">{hero.name}</h1>
+        <p class="statement">{hero.statement}</p>
+        <p class="hero-meta">
+          <span>{hero.location}</span>
+          <span>{hero.status}</span>
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#blast">View work</a>
+          <a class="btn btn-ghost" href={cvLink}>Download CV</a>
+          <a class="btn btn-ghost" href={site.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
+        </div>
+        <div class="telemetry" aria-label="Verified figures">
+          {telemetry.map((row) => (
+            <div class="tel-cell">
+              <div class="tel-label">{row.label}</div>
+              <div class="tel-value">{row.value}</div>
+              <div class="tel-note">{row.note}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="section" id="blast">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="sector">{blast.sector}</span>
+            <h2>Featured · {blast.name}</h2>
+          </div>
+          <p class="lede">
+            {blast.fullName}. {blast.dates}. Favourite project — centrepiece case study.
+          </p>
+          <div class="case">
+            <div class="prose">
+              <h3>Problem</h3>
+              <p>{blast.problem}</p>
+              <h3>Role</h3>
+              <p>{blast.role.text}</p>
+              <h3>Solution</h3>
+              <p>{blast.solution}</p>
+              <h3>Tech</h3>
+              <ul class="stack">
+                {blast.tech.map((t) => (
+                  <li class="chip chip-accent">{t}</li>
+                ))}
+              </ul>
+              <h3 style="margin-top: 24px;">Result</h3>
+              <p>{blast.result}</p>
+              <div class="callout placeholder" role="note">
+                {blast.teammates.text}
+              </div>
+            </div>
+            <div class="photos">
+              {blast.photos.map((photo) => (
+                <figure class="slot" role="img" aria-label={photo.alt}>
+                  <strong>{photo.caption}</strong>
+                  <span>Drop a file into public/blast/{photo.id}.jpg</span>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="work">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="sector">S03</span>
+            <h2>Work</h2>
+          </div>
+          <p class="lede">Current outsourced HRMS work, live freelance back-end, then personal systems.</p>
+          <div class="work-list">
+            {work.map((item) => (
+              <article class="work">
+                <div class="work-top">
+                  <span class="kind">{kindLabel[item.kind]}</span>
+                  <span class="dates">{item.dates}</span>
+                </div>
+                <h3>{item.title}</h3>
+                <p class="org">{item.org}</p>
+                <p>{item.summary}</p>
+                {item.stackConfirmed && item.stack.length > 0 ? (
+                  <ul class="stack">
+                    {item.stack.map((t) => (
+                      <li class="chip">{t}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p class="callout placeholder" role="note">
+                    {item.placeholderNote ?? "PLACEHOLDER: confirm tech stack in content.ts"}
+                  </p>
+                )}
+                {item.href && (
+                  <p>
+                    <a href={item.href} rel="noopener noreferrer">FirstTrip-MY on GitHub</a>
+                  </p>
+                )}
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="story">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="sector">{story.sector}</span>
+            <h2>{story.title}</h2>
+          </div>
+          <p class="lede">{story.date} · {story.awardNote}</p>
+          <div class="two-col">
+            <div class="prose">
+              <p><strong>{story.role}.</strong> {story.speech}</p>
+              <p>
+                <a href={story.youtube.href} rel="noopener noreferrer">{story.youtube.label}</a>
+              </p>
+              <h3>{story.cimb.title}</h3>
+              <p>{story.cimb.body}</p>
+            </div>
+            <div>
+              <div class="video-wrap" data-youtube={story.youtube.id} data-start={String(story.youtube.start)}>
+                <button class="video-facade" type="button">
+                  Load speech from YouTube (2:37:40)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="leadership">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="sector">S05</span>
+            <h2>Leadership</h2>
+          </div>
+          {leadership.map((block) => (
+            <div class="lead-block">
+              <h3>{block.org}</h3>
+              {block.roles.map((role) => (
+                <p class="role-row">
+                  <strong>{role.title}</strong>
+                  <span class="dates"> · {role.dates}</span>
+                  {role.note && <span> — {role.note}</span>}
+                </p>
+              ))}
+            </div>
+          ))}
+          {directedEvents.placeholder && (
+            <div class="callout placeholder" role="note">
+              <strong>{directedEvents.note}</strong>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section class="section" id="awards">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="sector">S06</span>
+            <h2>Awards</h2>
+          </div>
+          <ul class="award-list">
+            {awards.map((a) => (
+              <li>
+                <span>{a.title}</span>
+                <span class="meta">{a.meta}</span>
+              </li>
+            ))}
+          </ul>
+          <h3 style="margin-top: 32px;">Certifications</h3>
+          {certifications.placeholder && certifications.items.length === 0 && (
+            <p class="callout placeholder" role="note">{certifications.note}</p>
+          )}
+          {education.length > 0 && (
+            <ul class="award-list" style="margin-top: 16px;">
+              {education.map((ed) => (
+                <li>
+                  <span>{ed.programme} · {ed.school}</span>
+                  <span class="meta">{ed.dates}{ed.meta ? ` · ${ed.meta}` : ""}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+
+      <section class="section" id="contact">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="sector">S07</span>
+            <h2>Contact</h2>
+          </div>
+          <p class="lede">Email, LinkedIn, GitHub. No phone, no WhatsApp, no referees on this site.</p>
+          <ul class="contact-list">
+            <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+            <li><a href={site.linkedin} rel="noopener noreferrer">linkedin.com/in/mfdaus</a></li>
+            <li><a href={site.github} rel="noopener noreferrer">github.com/MFDaus47</a></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          {site.shortName} · asphalt and racing line. Motif from sim racing and restoring a 2008 Proton Saga — still a developer site, not a game overlay.
+        </p>
+      </div>
+    </footer>
+  </div>
+  <script>
+    const facades = document.querySelectorAll<HTMLElement>("[data-youtube]");
+    facades.forEach((wrap) => {
+      wrap.querySelector("button")?.addEventListener("click", () => {
+        const id = wrap.dataset.youtube;
+        const start = wrap.dataset.start ?? "0";
+        const iframe = document.createElement("iframe");
+        iframe.src = `https://www.youtube-nocookie.com/embed/${id}?start=${start}&autoplay=1`;
+        iframe.title = "Graduates’ speech on YouTube";
+        iframe.allow =
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+        iframe.allowFullscreen = true;
+        wrap.replaceChildren(iframe);
+      });
+    });
+  </script>
+</Base>
