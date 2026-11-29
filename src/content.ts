@@ -26,11 +26,16 @@ export const site = {
   cvPdfReady: false,
 };
 
+/** Unfilled copy notes. Leave false for public builds. Dev also shows them. */
+export const flags = {
+  showPlaceholders: false,
+};
+
 export const hero = {
   name: "Muhammad Firdaus",
   kicker: "Back-end developer · CIMB ASEAN Scholar · UTHM",
   statement:
-    "I ship back-end systems that keep people on course — from freelance campus platforms that paid for my diploma to a wearable that lets visually impaired sprinters run without a guide.",
+    "I build back-end systems that keep people on course — from live platforms for Johor STEM Hub and ScholarshipInfoMY to a wearable that lets visually impaired sprinters run without a guide.",
   location: "Kluang, Johor, Malaysia",
   status: "Open to internships and junior back-end roles",
 };
@@ -53,17 +58,18 @@ export const blast = {
   problem:
     "Visually impaired sprinters usually need a sighted guide to stay in lane. That limits independent training and makes competitive running harder to access.",
   solution:
-    "BLAST is a team-built wearable belt. The software path is the centre of this case study: a Python program on a Raspberry Pi uses OpenCV to detect the lane, then issues directional audio through earphones so the runner can correct course without a sighted guide.",
+    "BLAST is a team-built wearable belt. A Python program on a Raspberry Pi uses OpenCV to detect the lane, then issues directional audio through earphones so the runner can correct course without a sighted guide.",
   tech: ["Python", "OpenCV", "Raspberry Pi"],
   result:
-    "Gold and Top 5 at iDRIVE 2024. Favourite project: computer vision on a device a sprinter actually wears — not a slide deck.",
+    "Gold and Top 5 at iDRIVE 2024. Computer vision on a device a sprinter actually wears.",
   role: {
     placeholder: false,
     text: "Main developer of the Python program that runs on the Raspberry Pi — OpenCV lane detection and the directional-audio logic.",
   },
   teammates: {
     placeholder: true,
-    text: "Team project. Teammate names still to be added.",
+    text: "Team project.",
+    note: "Add teammate names and what each person owned.",
     names: [] as string[],
   },
   photos: [
@@ -120,48 +126,50 @@ export const work: WorkItem[] = [
     org: "Johor STEM Hub",
     dates: "Diploma years",
     summary:
-      "Freelance back-end work that went toward diploma fees. Live production work, not a class exercise.",
+      "Freelance back-end work for Johor STEM Hub, done during diploma studies.",
     stack: [],
     stackConfirmed: false,
-    placeholderNote: "PLACEHOLDER: confirm dates and tech stack (e.g. PHP/Laravel, Node, database).",
+    placeholder: true,
+    placeholderNote: "Confirm dates and tech stack.",
   },
   {
     id: "scholarshipinfo",
     kind: "freelance",
     title: "Back-end work",
     org: "ScholarshipInfoMY",
-    dates: "PLACEHOLDER: dates",
+    dates: "",
     summary:
       "Live freelance back-end work on ScholarshipInfoMY, a Malaysian education-opportunity channel.",
     stack: [],
     stackConfirmed: false,
     placeholder: true,
-    placeholderNote: "PLACEHOLDER: confirm role, dates, and stack.",
+    placeholderNote: "Confirm role, dates, and stack.",
   },
   {
     id: "eventvista",
     kind: "personal",
     title: "EventVista",
     org: "Personal",
-    dates: "PLACEHOLDER: dates",
+    dates: "",
     summary:
-      "Self-taught event management system, built while funding diploma study.",
+      "Self-taught event management system.",
     stack: [],
     stackConfirmed: false,
-    placeholderNote: "PLACEHOLDER: confirm stack, repo, and live URL if any.",
+    placeholder: true,
+    placeholderNote: "Confirm stack, repo, and live URL if any.",
   },
   {
     id: "volunteer",
     kind: "personal",
     title: "Volunteer Link UTHM",
     org: "Personal · UTHM",
-    dates: "PLACEHOLDER: dates",
+    dates: "",
     summary:
-      "Campus volunteer-matching project. PLACEHOLDER: one-line problem and what you shipped.",
+      "Campus volunteer-matching project.",
     stack: [],
     stackConfirmed: false,
     placeholder: true,
-    placeholderNote: "PLACEHOLDER: confirm description, stack, and links.",
+    placeholderNote: "Confirm description, stack, and links.",
   },
   {
     id: "firsttrip",
@@ -218,19 +226,19 @@ export const leadership = [
       {
         title: "Vice Head of Hall Management",
         dates: "Sep 2023 – Aug 2024",
-        note: "Planning and running Student Parliamentary activity. LinkedIn lists a nomination by the Chief Minister of Johor.",
+        note: "Planning and running Student Parliamentary activity. Nominated by the Chief Minister of Johor.",
       },
     ],
   },
   {
     org: "Johor Youth Ambassador",
-    roles: [{ title: "Ambassador", dates: "Current (LinkedIn headline)" }],
+    roles: [{ title: "Ambassador", dates: "Current" }],
   },
 ];
 
 export const directedEvents = {
   placeholder: true,
-  note: "PLACEHOLDER: events you directed (name, date, your role). Add rows in content.ts.",
+  note: "Add events directed (name, date, role).",
   items: [] as { name: string; dates: string; role: string }[],
 };
 
@@ -263,7 +271,7 @@ export const awards = [
 
 export const certifications = {
   placeholder: true,
-  note: "PLACEHOLDER: certifications (name, issuer, year). Add them in content.ts — do not leave vendor logos without the certificate.",
+  note: "Add certifications (name, issuer, year).",
   items: [] as { title: string; issuer: string; year: string }[],
 };
 

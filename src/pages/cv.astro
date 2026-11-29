@@ -10,7 +10,10 @@ import {
   awards,
   education,
   telemetry,
+  flags,
 } from "../content";
+
+const showNotes = flags.showPlaceholders || import.meta.env.DEV;
 ---
 
 <Base title={`${site.name} — CV`} description={`Printable CV for ${site.name}.`} bodyClass="cv-page">
@@ -22,9 +25,9 @@ import {
         <span>
           · <a href={site.cvPdfHref}>Download PDF</a>
         </span>
-      ) : (
-        <span> · PLACEHOLDER: add public/cv/Muhammad-Firdaus-CV.pdf then set cvPdfReady in content.ts</span>
-      )}
+      ) : showNotes ? (
+        <span> · Add public/cv/Muhammad-Firdaus-CV.pdf then set cvPdfReady in content.ts</span>
+      ) : null}
     </p>
     <h1>{site.name}</h1>
     <p>{hero.kicker}</p>
@@ -60,7 +63,7 @@ import {
     <h2>Work</h2>
     {work.map((item) => (
       <p>
-        <strong>{item.title}</strong> · {item.org} · {item.dates}<br />
+        <strong>{item.title}</strong> · {item.org}{item.dates ? ` · ${item.dates}` : ""}<br />
         {item.summary}
         {item.stackConfirmed ? ` Stack: ${item.stack.join(", ")}.` : ""}
       </p>
