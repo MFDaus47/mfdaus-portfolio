@@ -392,12 +392,92 @@ export const nav = [
 ] as const;
 
 export const sectors = [
-  { id: "grid", href: "#grid", mark: "S01", label: "Grid" },
-  { id: "blast", href: "#blast", mark: "S02", label: "BLAST" },
-  { id: "work", href: "#work", mark: "S03", label: "Work" },
-  { id: "story", href: "#story", mark: "S04", label: "Story" },
-  { id: "achievements", href: "#achievements", mark: "S05", label: "Awards" },
-  { id: "contact", href: "#contact", mark: "S06", label: "Pit" },
+  { id: "grid", href: "#grid", mark: "LANE 01", label: "Grid" },
+  { id: "blast", href: "#blast", mark: "LANE 02", label: "B.L.A.S.T" },
+  { id: "work", href: "#work", mark: "LANE 03", label: "Work" },
+  { id: "story", href: "#story", mark: "LANE 04", label: "Lap" },
+  { id: "achievements", href: "#achievements", mark: "LANE 05", label: "Podium" },
+  { id: "contact", href: "#contact", mark: "LANE 06", label: "Pit" },
 ] as const;
+
+export const blastBeats = [
+  {
+    id: "problem",
+    title: "Problem",
+    body: "Visually impaired sprinters usually need a sighted guide to stay in lane. That limits independent training.",
+  },
+  {
+    id: "vision",
+    title: "How the Pi sees the lane",
+    body: "OpenCV on a Raspberry Pi reads the painted lines and judges whether the runner is drifting.",
+  },
+  {
+    id: "audio",
+    title: "Directional audio cue",
+    body: "Left or right tones in the earphones steer them back — no second person on the track.",
+  },
+  {
+    id: "gold",
+    title: "iDRIVE 2024 Gold",
+    body: "Certificate dated 15 July 2024, UTHM. Team: Muhammad Firdaus, Iskandar Dzulkarnain bin Abdullah, Auji Amalin binti Adam, Shelena Soosay Nathan.",
+  },
+];
+
+export const quote = {
+  text: "This isn’t the finish line. It’s the start of a harder race.",
+  source: "Graduate representative speech, 6 December 2025",
+};
+
+export const timeline = [
+  {
+    id: "kluang",
+    mark: "CP 01",
+    title: "Kluang day school",
+    meta: "First-choice university was UTHM.",
+    photo: null as Photo | null,
+  },
+  {
+    id: "diploma",
+    mark: "CP 02",
+    title: "Diploma in Information Technology",
+    meta: "UTHM Pagoh · 2022–2024 · CGPA 3.78",
+    photo: null as Photo | null,
+  },
+  {
+    id: "dean",
+    mark: "CP 03",
+    title: "Dean’s List",
+    meta: "Every semester",
+    photo: null as Photo | null,
+  },
+  {
+    id: "idrive",
+    mark: "CP 04",
+    title: "iDRIVE Gold",
+    meta: "B.L.A.S.T · 15 July 2024",
+    photo: null as Photo | null,
+  },
+  {
+    id: "canselor",
+    mark: "CP 05",
+    title: "Anugerah Canselor",
+    meta: "Graduate speech · 6 December 2025",
+    photo: photos.stage,
+  },
+  {
+    id: "cimb",
+    mark: "CP 06",
+    title: "CIMB ASEAN Scholar",
+    meta: "2025 · 1 of 11 in Asia",
+    photo: photos.cimbGroup,
+  },
+  {
+    id: "bit",
+    mark: "CP 07",
+    title: "Bachelor of Information Technology with Honours",
+    meta: "UTHM · since March 2025",
+    photo: photos.cimbBoard,
+  },
+];
 
 export const excluded = ["Tailor-Ease"] as const;

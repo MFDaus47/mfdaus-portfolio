@@ -67,13 +67,14 @@ const og = new URL(site.ogImage, site.url).toString();
         </button>
         <nav class="nav" id="site-nav" aria-label="Primary">
           {nav.map((item) => (
-            <a href={`/${item.href}`}>{item.label}</a>
+            <a href={item.href}>{item.label}</a>
           ))}
         </nav>
       </div>
     </header>
     <slot />
     <script>
+      import "../scripts/motion";
       const toggle = document.getElementById("nav-toggle");
       const nav = document.getElementById("site-nav");
       toggle?.addEventListener("click", () => {

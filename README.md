@@ -2,7 +2,7 @@
 
 Static e-portfolio for **Muhammad Firdaus** (MFDaus): Malaysian IT student, CIMB ASEAN Scholar, aspiring back-end developer. Built for recruiters. Stack is Astro, static HTML, no backend.
 
-Design: near-black asphalt, warm off-white type, racing orange used on the scroll line, figures, and primary CTA.
+Design: the page is a sprint lane — asphalt grain, chalk lane marks, and a single orange racing line that draws on load then scrubs with scroll (GSAP ScrollTrigger). B.L.A.S.T is a pinned top-down track story on desktop and a swipeable beat sequence on mobile.
 
 ## Run locally
 

@@ -14,6 +14,9 @@ import {
   education,
   flags,
   photos,
+  blastBeats,
+  quote,
+  timeline,
 } from "../content";
 
 const cvLink = site.cvPdfReady ? site.cvPdfHref : site.cvHref;
@@ -25,6 +28,17 @@ const kindLabel: Record<string, string> = {
   personal: "Personal",
 };
 
+const featuredWork = work.filter((item) => item.id === "hrms");
+const midWork = work.filter((item) => item.id === "stem" || item.id === "scholarshipinfo");
+const stripWork = work.filter((item) => !["hrms", "stem", "scholarshipinfo"].includes(item.id));
+
+const countValue = (id: string, value: string) => {
+  if (id === "cgpa") return "3.78";
+  if (id === "letters") return "200";
+  return value;
+};
+const isNumeric = (id: string) => id === "cgpa" || id === "letters";
+
 const hasMore =
   achievements.awards.more.length +
     achievements.leadership.more.length +
@@ -33,281 +47,355 @@ const hasMore =
 ---
 
 <Base>
-  <div class="page">
-    <RacingLine />
-    <main id="main">
-      <section class="hero wrap" id="grid" aria-labelledby="name">
-        <div class="hero-grid">
-          <div>
-            <p class="kicker">{hero.kicker}</p>
-            <h1 id="name">{hero.name}</h1>
-            <p class="statement">{hero.statement}</p>
-            <p class="hero-meta">
-              <span>{hero.location}</span>
-              <span>{hero.status}</span>
-            </p>
-            <div class="cta-row">
-              <a class="btn btn-primary" href="#blast">View work</a>
-              <a class="btn btn-ghost" href={cvLink}>Download CV</a>
-              <a class="btn btn-ghost" href={site.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
+  <div class="grain" aria-hidden="true"></div>
+  <RacingLine />
+  <main id="main">
+    <section class="hero" id="grid" aria-labelledby="name">
+      <div class="hero-media">
+        <Picture photo={hero.photo} eager={true} sizes="100vw" caption={false} />
+      </div>
+      <div class="hero-inner">
+        <p class="marks">ON YOUR MARKS<span class="cursor-blink"></span></p>
+        <p class="lane-label">LANE 01 / GRID</p>
+        <h1 id="name">{hero.name}</h1>
+        <p class="kicker">{hero.kicker}</p>
+        <p class="statement">{hero.statement}</p>
+        <p class="hero-meta">
+          <span>{hero.location}</span>
+          <span>{hero.status}</span>
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#blast">View B.L.A.S.T</a>
+          <a class="btn btn-ghost" href={cvLink}>Download CV</a>
+          <a class="btn btn-ghost" href={site.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
+        </div>
+        <div class="start-hash" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="splits" aria-label="Verified figures">
+        {telemetry.map((row) => (
+          <div class="bib">
+            <div class="bib-num" data-count={isNumeric(row.id) ? countValue(row.id, row.value) : undefined}>
+              {row.value}
             </div>
+            <div class="bib-label">{row.label}</div>
           </div>
-          <Picture
-            photo={hero.photo}
-            eager={true}
-            sizes="(max-width: 800px) 100vw, 520px"
-            class="hero-photo"
-          />
-        </div>
-        <div class="telemetry" aria-label="Verified figures">
-          {telemetry.map((row) => (
-            <div class="tel-cell">
-              <div class="tel-label">{row.label}</div>
-              <div class="tel-value">{row.value}</div>
-              <div class="tel-note">{row.note}</div>
-            </div>
-          ))}
-        </div>
-      </section>
+        ))}
+      </div>
+    </section>
 
-      <section class="section" id="blast">
-        <div class="wrap">
-          <div class="section-head">
-            <span class="sector">{blast.sector}</span>
-            <h2>Featured · {blast.name}</h2>
-          </div>
-          <p class="lede">
-            {blast.fullName}. {blast.dates}.
-          </p>
-          <div class="case">
-            <div class="prose">
-              <h3>Problem</h3>
-              <p>{blast.problem}</p>
-              <h3>Role</h3>
-              <p>{blast.role.text}</p>
-              <h3>Solution</h3>
-              <p>{blast.solution}</p>
-              <h3>Tech</h3>
-              <ul class="stack">
-                {blast.tech.map((t) => (
-                  <li class="chip chip-accent">{t}</li>
-                ))}
-              </ul>
-              <h3 style="margin-top: 24px;">Result</h3>
-              <p>{blast.result}</p>
-              <p>{blast.teammates.text}</p>
-            </div>
-            {showPhotoSlots && (
-              <div class="photos">
-                {blast.photos.map((photo) => (
-                  <figure class="slot" role="img" aria-label={photo.alt}>
-                    <strong>{photo.caption}</strong>
-                    <span>Drop a file into public/blast/{photo.id}.jpg</span>
-                  </figure>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="work">
-        <div class="wrap">
-          <div class="section-head">
-            <span class="sector">S03</span>
-            <h2>Work</h2>
-          </div>
-          <p class="lede">Current outsourced HRMS work, live freelance back-end, then personal systems.</p>
-          <div class="work-list">
-            {work.map((item) => (
-              <article class="work">
-                <div class="work-top">
-                  <span class="kind">{kindLabel[item.kind]}</span>
-                  {item.dates && <span class="dates">{item.dates}</span>}
-                </div>
-                <h3>{item.title}</h3>
-                <p class="org">{item.org}</p>
-                <p>{item.summary}</p>
-                {item.stackConfirmed && item.stack.length > 0 && (
-                  <ul class="stack">
-                    {item.stack.map((t) => (
-                      <li class="chip">{t}</li>
-                    ))}
-                  </ul>
-                )}
-                {showNotes && item.placeholderNote && (
-                  <p class="callout placeholder" role="note">
-                    {item.placeholderNote}
-                  </p>
-                )}
-                {item.href && (
-                  <p>
-                    <a href={item.href} rel="noopener noreferrer">FirstTrip-MY on GitHub</a>
-                  </p>
-                )}
+    <section class="section blast-section" id="blast">
+      <div class="blast-desktop" id="blast-pin">
+        <p class="lane-mark wrap-mark">LANE 02 / B.L.A.S.T</p>
+        <div class="blast-stage">
+          <svg class="track-svg" viewBox="0 0 400 240" role="img" aria-label="Top-down sprint lane with a runner guided by camera and audio">
+            <rect width="400" height="240" fill="#1a1814" />
+            <g fill="none" stroke="#ece6d8" stroke-width="3" opacity="0.45">
+              <path d="M40 220 C40 120, 40 80, 200 24 C360 80, 360 120, 360 220" />
+              <path d="M72 220 C72 128, 72 96, 200 44 C328 96, 328 128, 328 220" />
+              <path d="M104 220 C104 136, 104 108, 200 64 C296 108, 296 136, 296 220" />
+              <path d="M136 220 C136 148, 136 124, 200 86 C264 124, 264 148, 264 220" />
+            </g>
+            <path
+              d="M200 220 C200 150, 200 110, 200 28"
+              fill="none"
+              stroke="#e4572e"
+              stroke-width="2.4"
+              stroke-dasharray="8 6"
+            />
+            <g class="blast-detect" opacity="0" stroke="#7ea0bd" stroke-width="1.6" fill="none">
+              <rect x="168" y="92" width="64" height="18" />
+              <rect x="176" y="58" width="48" height="14" />
+              <rect x="184" y="32" width="32" height="12" />
+            </g>
+            <g class="wave-l" opacity="0.15" fill="none" stroke="#e4572e" stroke-width="1.4">
+              <path d="M70 70 c-16 8 -16 22 0 30" />
+              <path d="M58 62 c-24 12 -24 34 0 46" />
+              <path d="M46 54 c-32 16 -32 46 0 62" />
+            </g>
+            <g class="wave-r" opacity="0.15" fill="none" stroke="#e4572e" stroke-width="1.4">
+              <path d="M330 70 c16 8 16 22 0 30" />
+              <path d="M342 62 c24 12 24 34 0 46" />
+              <path d="M354 54 c32 16 32 46 0 62" />
+            </g>
+            <circle id="blast-runner" cx="188" cy="168" r="8" fill="#e4572e" />
+            <text x="16" y="28" fill="#ece6d8" font-size="11" font-family="IBM Plex Mono, monospace" opacity="0.55">OPENCV / LANE</text>
+          </svg>
+          <div class="blast-copy">
+            <p class="lane-label">LANE 02 / B.L.A.S.T</p>
+            <p class="dates">{blast.dates}</p>
+            <h2>{blast.name}</h2>
+            <p>{blast.fullName}. {blast.summary}</p>
+            <p><strong>Role.</strong> {blast.role.text}</p>
+            {blastBeats.map((beat, i) => (
+              <article class:list={["beat", i === 0 && "is-on"]} data-beat={String(i)}>
+                <h3>{beat.title}</h3>
+                <p>{beat.body}</p>
               </article>
             ))}
+            <ul class="stack">
+              {blast.tech.map((t) => (
+                <li class="chip">{t}</li>
+              ))}
+            </ul>
           </div>
         </div>
-      </section>
-
-      <section class="section" id="story">
-        <div class="wrap">
-          <div class="section-head">
-            <span class="sector">{story.sector}</span>
-            <h2>{story.title}</h2>
-          </div>
-          <p class="lede">{story.date} · {story.awardNote}</p>
-          <div class="two-col">
-            <div class="prose">
-              <p><strong>{story.role}.</strong> {story.speech}</p>
-              <p>
-                <a href={story.youtube.href} rel="noopener noreferrer">{story.youtube.label}</a>
-              </p>
-              <h3>{story.cimb.title}</h3>
-              <p>{story.cimb.body}</p>
-            </div>
-            <div>
-              <Picture
-                photo={story.leadPhoto}
-                sizes="(max-width: 800px) 100vw, 540px"
-              />
-              <div class="video-wrap" data-youtube={story.youtube.id} data-start={String(story.youtube.start)}>
-                <button class="video-facade" type="button">
-                  Load speech from YouTube (2:37:40)
-                </button>
-              </div>
-            </div>
-          </div>
-          <div class="story-gallery">
-            {story.gallery.map((photo) => (
-              <Picture photo={photo} sizes="(max-width: 800px) 100vw, 280px" />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="achievements">
-        <div class="wrap">
-          <div class="section-head">
-            <span class="sector">S05</span>
-            <h2>Achievements</h2>
-          </div>
-
-          <h3>Awards</h3>
-          <ul class="award-list">
-            {achievements.awards.featured.map((a) => (
-              <li>
-                <span>{a.title}</span>
-                <span class="meta">{a.meta}</span>
-              </li>
-            ))}
-          </ul>
-
-          <h3 class="block-title">Leadership</h3>
-          <div class="lead-block">
-            <p class="org">{srn.org}</p>
-            {srn.roles.map((role) => {
-              const year =
-                role.dates ||
-                (role.title.startsWith("Appointed President") ? srn.presidentYear : "");
-              return (
-                <p class="role-row">
-                  <strong>{role.title}</strong>
-                  {year ? <span class="dates"> · {year}</span> : null}
-                </p>
-              );
-            })}
-          </div>
-          <ul class="award-list">
-            {achievements.leadership.featured.map((a) => (
-              <li>
-                <span>{a.title}</span>
-                <span class="meta">{a.meta}</span>
-              </li>
-            ))}
-          </ul>
-
-          <h3 class="block-title">Community</h3>
-          <ul class="award-list">
-            {achievements.community.featured.map((a) => (
-              <li>
-                <span>{a.title}</span>
-                <span class="meta">{a.meta}</span>
-              </li>
-            ))}
-          </ul>
-
-          <ul class="award-list">
-            {education.map((ed) => (
-              <li>
-                <span>{ed.programme} · {ed.school}</span>
-                <span class="meta">{ed.dates}{ed.meta ? ` · ${ed.meta}` : ""}</span>
-              </li>
-            ))}
-          </ul>
-
-          {hasMore && (
-            <details class="more">
-              <summary>More campus and community</summary>
-              <h3 class="block-title">Awards</h3>
-              <ul class="award-list">
-                {achievements.awards.more.map((a) => (
-                  <li>
-                    <span>{a.title}</span>
-                    <span class="meta">{a.meta}</span>
-                  </li>
-                ))}
-              </ul>
-              <h3 class="block-title">Leadership</h3>
-              <ul class="award-list">
-                {achievements.leadership.more.map((a) => (
-                  <li>
-                    <span>{a.title}</span>
-                    <span class="meta">{a.meta}</span>
-                  </li>
-                ))}
-              </ul>
-              <h3 class="block-title">Community</h3>
-              <ul class="award-list">
-                {achievements.community.more.map((a) => (
-                  <li>
-                    <span>{a.title}</span>
-                    <span class="meta">{a.meta}</span>
-                  </li>
-                ))}
-              </ul>
-              <Picture
-                photo={photos.ministry}
-                sizes="(max-width: 800px) 100vw, 640px"
-                class="ministry-pic"
-              />
-            </details>
-          )}
-        </div>
-      </section>
-
-      <section class="section" id="contact">
-        <div class="wrap">
-          <div class="section-head">
-            <span class="sector">S06</span>
-            <h2>Contact</h2>
-          </div>
-          <p class="lede">Email, LinkedIn, or GitHub.</p>
-          <ul class="contact-list">
-            <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-            <li><a href={site.linkedin} rel="noopener noreferrer">linkedin.com/in/mfdaus</a></li>
-            <li><a href={site.github} rel="noopener noreferrer">github.com/MFDaus47</a></li>
-          </ul>
-        </div>
-      </section>
-    </main>
-    <footer class="site-footer">
-      <div class="wrap">
-        <p>{site.shortName} · Kluang, Johor.</p>
       </div>
-    </footer>
-  </div>
+      <div class="blast-mobile-wrap">
+        <p class="lane-label">LANE 02 / B.L.A.S.T</p>
+        <p class="dates">{blast.dates}</p>
+        <h2>{blast.name}</h2>
+        <p>{blast.summary}</p>
+        <p><strong>Role.</strong> {blast.role.text}</p>
+      <div class="blast-mobile">
+        {blastBeats.map((beat, i) => (
+          <article class="card-step">
+            <p class="lane-label">BEAT 0{i + 1}</p>
+            <h3>{beat.title}</h3>
+            <p>{beat.body}</p>
+          </article>
+        ))}
+      </div>
+      </div>
+      {showPhotoSlots && (
+        <div class="section-copy">
+          {blast.photos.map((photo) => (
+            <p class="dates">{photo.caption}</p>
+          ))}
+        </div>
+      )}
+    </section>
+
+    <div class="quote-band" aria-label="Speech closing">
+      <div class="marquee">
+        <span>{quote.text} — {quote.source}</span>
+        <span>{quote.text} — {quote.source}</span>
+      </div>
+    </div>
+
+    <section class="section" id="work">
+      <p class="lane-mark wrap-mark">LANE 03 / WORK</p>
+      <div class="work-lead">
+        <p class="lane-label">LANE 03 / WORK</p>
+        <h2>Work</h2>
+        <p>Current outsourced HRMS work, live freelance back-end, then personal systems.</p>
+      </div>
+      {featuredWork.map((item) => (
+        <article class="work-pair reveal-on">
+          <div>
+            <span class="kind">{kindLabel[item.kind]}</span>
+            {item.dates && <p class="dates">{item.dates}</p>}
+            <h3>{item.title}</h3>
+            <p class="org">{item.org}</p>
+          </div>
+          <div class="work-item">
+            <p>{item.summary}</p>
+            {item.stackConfirmed && (
+              <ul class="stack">
+                {item.stack.map((t) => (
+                  <li class="chip">{t}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </article>
+      ))}
+      <div class="work-pair">
+        {midWork.map((item) => (
+          <article class="work-item reveal-on">
+            <span class="kind">{kindLabel[item.kind]}</span>
+            <h3>{item.title}</h3>
+            <p class="org">{item.org}</p>
+            <p>{item.summary}</p>
+            {item.stackConfirmed && item.stack.length > 0 && (
+              <ul class="stack reveal">
+                {item.stack.map((t) => (
+                  <li class="chip">{t}</li>
+                ))}
+              </ul>
+            )}
+            {showNotes && item.placeholderNote && (
+              <p role="note">{item.placeholderNote}</p>
+            )}
+          </article>
+        ))}
+      </div>
+      <div class="strip" aria-label="Personal projects">
+        {stripWork.map((item) => (
+          <article class="work-item reveal-on">
+            <span class="kind">{kindLabel[item.kind]}</span>
+            {item.dates && <p class="dates">{item.dates}</p>}
+            <h3>{item.title}</h3>
+            <p class="org">{item.org}</p>
+            <p>{item.summary}</p>
+            {item.stackConfirmed && (
+              <ul class="stack reveal">
+                {item.stack.map((t) => (
+                  <li class="chip">{t}</li>
+                ))}
+              </ul>
+            )}
+            {item.href && (
+              <p>
+                <a href={item.href} rel="noopener noreferrer">GitHub</a>
+              </p>
+            )}
+            {showNotes && item.placeholderNote && (
+              <p role="note">{item.placeholderNote}</p>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="section light" id="story">
+      <p class="lane-mark wrap-mark">LANE 04 / LAP</p>
+      <div class="section-copy">
+        <p class="lane-label">LANE 04 / LAP</p>
+        <h2>Checkpoints</h2>
+        <p>{story.awardNote} {story.role}. {story.speech}</p>
+        <p>
+          <a href={story.youtube.href} rel="noopener noreferrer">{story.youtube.label}</a>
+        </p>
+      </div>
+      <div class="timeline">
+        {timeline.map((cp) => (
+          <article class="checkpoint reveal-on" id={`cp-${cp.id}`}>
+            <div>
+              <span class="tape">{cp.mark}</span>
+              <h3>{cp.title}</h3>
+              <p>{cp.meta}</p>
+            </div>
+            {cp.photo && (
+              <div class="snap">
+                <Picture photo={cp.photo} sizes="(max-width: 800px) 90vw, 420px" caption={true} />
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+      <div class="section-copy">
+        <h3>{story.cimb.title}</h3>
+        <p>{story.cimb.body}</p>
+        <div class="video-wrap" data-youtube={story.youtube.id} data-start={String(story.youtube.start)}>
+          <button class="video-facade btn btn-ghost" type="button">
+            Load speech from YouTube (2:37:40)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="achievements">
+      <p class="lane-mark wrap-mark">LANE 05 / PODIUM</p>
+      <div class="section-copy">
+        <p class="lane-label">LANE 05 / PODIUM</p>
+        <h2>Awards</h2>
+        <ul class="award-list">
+          {achievements.awards.featured.map((a) => (
+            <li>
+              <span>{a.title}</span>
+              <span class="meta">{a.meta}</span>
+            </li>
+          ))}
+        </ul>
+
+        <h3 class="block-title">Leadership</h3>
+        <p class="org">{srn.org}</p>
+        {srn.roles.map((role) => {
+          const year =
+            role.dates ||
+            (role.title.startsWith("Appointed President") ? srn.presidentYear : "");
+          return (
+            <p>
+              <strong>{role.title}</strong>
+              {year ? <span class="dates"> · {year}</span> : null}
+            </p>
+          );
+        })}
+        <ul class="award-list">
+          {achievements.leadership.featured.map((a) => (
+            <li>
+              <span>{a.title}</span>
+              <span class="meta">{a.meta}</span>
+            </li>
+          ))}
+        </ul>
+
+        <h3 class="block-title">Community</h3>
+        <ul class="award-list">
+          {achievements.community.featured.map((a) => (
+            <li>
+              <span>{a.title}</span>
+              <span class="meta">{a.meta}</span>
+            </li>
+          ))}
+        </ul>
+
+        <ul class="award-list">
+          {education.map((ed) => (
+            <li>
+              <span>{ed.programme} · {ed.school}</span>
+              <span class="meta">{ed.dates}{ed.meta ? ` · ${ed.meta}` : ""}</span>
+            </li>
+          ))}
+        </ul>
+
+        {hasMore && (
+          <details class="more">
+            <summary>More campus and community</summary>
+            <h3 class="block-title">Awards</h3>
+            <ul class="award-list">
+              {achievements.awards.more.map((a) => (
+                <li>
+                  <span>{a.title}</span>
+                  <span class="meta">{a.meta}</span>
+                </li>
+              ))}
+            </ul>
+            <h3 class="block-title">Leadership</h3>
+            <ul class="award-list">
+              {achievements.leadership.more.map((a) => (
+                <li>
+                  <span>{a.title}</span>
+                  <span class="meta">{a.meta}</span>
+                </li>
+              ))}
+            </ul>
+            <h3 class="block-title">Community</h3>
+            <ul class="award-list">
+              {achievements.community.more.map((a) => (
+                <li>
+                  <span>{a.title}</span>
+                  <span class="meta">{a.meta}</span>
+                </li>
+              ))}
+            </ul>
+            <Picture photo={photos.ministry} sizes="(max-width: 800px) 100vw, 640px" />
+          </details>
+        )}
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <p class="lane-mark wrap-mark">LANE 06 / PIT</p>
+      <div class="section-copy">
+        <p class="lane-label">LANE 06 / PIT</p>
+        <h2>Contact</h2>
+        <p>Email, LinkedIn, or GitHub.</p>
+        <ul class="contact-list">
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a href={site.linkedin} rel="noopener noreferrer">linkedin.com/in/mfdaus</a></li>
+          <li><a href={site.github} rel="noopener noreferrer">github.com/MFDaus47</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="section-copy">
+      <p>{site.shortName} · Kluang, Johor.</p>
+    </div>
+  </footer>
   <script>
     const facades = document.querySelectorAll<HTMLElement>("[data-youtube]");
     facades.forEach((wrap) => {

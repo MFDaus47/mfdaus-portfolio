@@ -6,6 +6,7 @@ interface Props {
   eager?: boolean;
   sizes?: string;
   class?: string;
+  caption?: boolean;
 }
 
 const {
@@ -13,6 +14,7 @@ const {
   eager = false,
   sizes = "(max-width: 800px) 100vw, 720px",
   class: className,
+  caption = true,
 } = Astro.props;
 
 const srcset = (ext: string) =>
@@ -36,5 +38,5 @@ const fallback = `/photos/${photo.id}-${photo.variants[photo.variants.length - 1
       sizes={sizes}
     />
   </picture>
-  <figcaption>{photo.caption}</figcaption>
+  {caption && <figcaption>{photo.caption}</figcaption>}
 </figure>
