@@ -110,20 +110,42 @@ export const photos = {
       { file: 1200, w: 1200 },
     ],
   },
-  duta: {
-    id: "duta-perpaduan",
-    alt: "Muhammad Firdaus from behind in a Duta Perpaduan jacket, facing the stage at Program Kepimpinan Harapan Ke-21.",
-    caption: "Duta Perpaduan, Program Kepimpinan Harapan Ke-21, September 2023.",
-    width: 960,
-    height: 1280,
+  cimbAward: {
+    id: "cimb-award-presentation",
+    alt: "Muhammad Firdaus holding the CIMB ASEAN Scholarship Award 2025 certificate, standing between two CIMB guests in front of his name on the stage screen.",
+    caption: "Receiving the CIMB ASEAN Scholarship Award 2025.",
+    width: 2000,
+    height: 1333,
+    variants: [
+      { file: 800, w: 800 },
+      { file: 1200, w: 1200 },
+    ],
+  },
+  inspirasi: {
+    id: "anugerah-inspirasi",
+    alt: "Muhammad Firdaus in a black suit holding a framed certificate and a glass trophy beside the Anugerah Inspirasi Mahasiswa 2024 banner.",
+    caption: "Anugerah Inspirasi Mahasiswa 2024, 13 December 2024.",
+    width: 1500,
+    height: 2000,
     variants: [{ file: 800, w: 800 }],
   },
-  speaking: {
-    id: "campus-speaking",
-    alt: "Muhammad Firdaus standing with a microphone, speaking to a seated audience at a campus session.",
-    caption: "Speaking at a campus session.",
-    width: 1080,
-    height: 720,
+  top5: {
+    id: "blast-top5",
+    alt: "Presentation screen reading Top 5, IT 41, Blind Assistant for Sprinting Track (B.L.A.S.T), next to a UTHM exhibition banner.",
+    caption: "B.L.A.S.T named a Top 5 project at the exhibition.",
+    width: 2000,
+    height: 1325,
+    variants: [
+      { file: 800, w: 800 },
+      { file: 1200, w: 1200 },
+    ],
+  },
+  meeting: {
+    id: "campus-meeting",
+    alt: "Muhammad Firdaus in a black suit speaking at a long meeting table in a campus hall.",
+    caption: "Speaking at a campus meeting.",
+    width: 2000,
+    height: 1333,
     variants: [{ file: 800, w: 800 }],
   },
   appointment: {
@@ -283,18 +305,6 @@ export const work: WorkItem[] = [
     placeholderNote: "Confirm stack, repo, and live URL if any.",
   },
   {
-    id: "volunteer",
-    kind: "personal",
-    title: "Volunteer Link UTHM",
-    org: "Personal · UTHM",
-    dates: "",
-    summary: "Campus volunteer-matching project.",
-    stack: [],
-    stackConfirmed: false,
-    placeholder: true,
-    placeholderNote: "Confirm description, stack, and links.",
-  },
-  {
     id: "firsttrip",
     kind: "personal",
     title: "FirstTrip-MY",
@@ -306,6 +316,18 @@ export const work: WorkItem[] = [
     stackConfirmed: true,
     href: "https://github.com/MFDaus47/FirstTrip-MY",
     linkLabel: "GitHub",
+  },
+  {
+    id: "volunteer",
+    kind: "personal",
+    title: "Volunteer Link UTHM",
+    org: "Personal · UTHM",
+    dates: "",
+    summary: "Campus volunteer-matching project.",
+    stack: [],
+    stackConfirmed: false,
+    placeholder: true,
+    placeholderNote: "Confirm description, stack, and links.",
   },
 ];
 
@@ -454,7 +476,7 @@ export const sectors = [
   { id: "contact", href: "#contact", mark: "LANE 06", label: "Pit" },
 ] as const;
 
-export const blastBeats = [
+export const blastBeats: { id: string; title: string; body: string; photo?: Photo }[] = [
   {
     id: "problem",
     title: "Problem",
@@ -469,20 +491,23 @@ export const blastBeats = [
     id: "audio",
     title: "Directional audio cue",
     body: "Silent while the runner holds the straight line. Stray off it and a left or right beep steers them back, with no second person on the track.",
+    photo: photos.blastTest,
   },
   {
     id: "gold",
     title: "iDRIVE 2024 Gold",
     body: "Final-year diploma project, UTHM, 15 July 2024. Gold medal and Top 5 Best Project that aids the blind. Team: Muhammad Firdaus, Iskandar Dzulkarnain bin Abdullah, Auji Amalin binti Adam, Shelena Soosay Nathan.",
+    photo: photos.top5,
   },
 ];
+
+/** Collage beside "More campus and community". */
+export const also = [photos.ministry, photos.inspirasi, photos.meeting, photos.appointment];
 
 export const quote = {
   text: "This isn’t the finish line. It’s the start of a harder race.",
   source: "Graduate representative speech, 6 December 2025",
 };
-
-export const gallery = [photos.duta, photos.speaking, photos.appointment];
 
 export type Checkpoint = {
   id: string;

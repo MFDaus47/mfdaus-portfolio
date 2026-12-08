@@ -515,6 +515,22 @@ function initCheckpoints() {
 
   cp.setHead(0);
 
+  // the run's photos are lazy; fetch and decode them one by one before the pin starts, so no frame pays for it mid-scroll
+  ScrollTrigger.create({
+    trigger: ".cp",
+    start: "top 300%",
+    once: true,
+    onEnter: () => {
+      void (async () => {
+        for (const img of $$<HTMLImageElement>(".cp img", track)) {
+          img.loading = "eager";
+          await img.decode().catch(() => {});
+          await yieldToMain();
+        }
+      })();
+    },
+  });
+
   // line enters while the section scrolls into view
   ScrollTrigger.create({
     trigger: ".cp",
@@ -556,38 +572,39 @@ function initCheckpoints() {
     },
   });
 
-  // sideways input (trackpad, shift-wheel, touch swipe) drives the run like a vertical scroll
-  const st = run.scrollTrigger!;
-  window.addEventListener(
+  // sideways input (trackpad, shift-wheel, touch swipe) drives the run like a vertical scroll.
+  // Listeners stay passive so they never hold up native scrolling; CSS stops the browser acting on the sideways part.
+  pin.addEventListener(
     "wheel",
     (e) => {
-      if (!st.isActive || e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-      e.preventDefault();
-      window.scrollBy({ top: e.deltaX, behavior: "instant" });
+      if (!e.ctrlKey && Math.abs(e.deltaX) > Math.abs(e.deltaY)) window.scrollBy({ top: e.deltaX, behavior: "instant" });
     },
-    { passive: false },
+    { passive: true },
   );
   let tx = 0;
   let ty = 0;
-  let lock = false;
+  let mode: "" | "x" | "y" = "";
   pin.addEventListener("touchstart", (e) => {
     tx = e.touches[0].clientX;
     ty = e.touches[0].clientY;
-    lock = false;
+    mode = "";
   }, { passive: true });
   pin.addEventListener(
     "touchmove",
     (e) => {
       const x = e.touches[0].clientX;
-      const y = e.touches[0].clientY;
-      if (!lock && Math.abs(x - tx) > Math.abs(y - ty) + 4) lock = true;
-      if (lock && e.cancelable) {
-        e.preventDefault();
+      if (!mode) {
+        const dx = Math.abs(x - tx);
+        const dy = Math.abs(e.touches[0].clientY - ty);
+        if (dx + dy < 8) return;
+        mode = dx > dy ? "x" : "y";
+      }
+      if (mode === "x") {
         window.scrollBy({ top: tx - x, behavior: "instant" });
         tx = x;
       }
     },
-    { passive: false },
+    { passive: true },
   );
 
   // staggered entrance for the title
@@ -635,9 +652,9 @@ function initFinish() {
       scrollTrigger: {
         trigger: stage,
         start: "top top",
-        end: "+=90%",
+        end: "+=230%",
         pin: true,
-        scrub: 0.5,
+        scrub: 1,
         anticipatePin: 1,
         invalidateOnRefresh: true,
       },

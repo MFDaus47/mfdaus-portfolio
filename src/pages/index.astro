@@ -18,7 +18,7 @@ import {
   blastBeats,
   quote,
   timeline,
-  gallery,
+  also,
 } from "../content";
 
 const cvLink = site.cvPdfReady ? site.cvPdfHref : site.cvHref;
@@ -289,6 +289,11 @@ const ys = [0.64, 0.4, 0.66, 0.38, 0.64, 0.4, 0.6];
               <span class="beat-no" aria-hidden="true">{no(i + 1)}</span>
               <h3>{beat.title}</h3>
               <p>{beat.body}</p>
+              {beat.photo && (
+                <div class="beat-pic">
+                  <Picture photo={beat.photo} sizes="(max-width: 899px) 70vw, 18rem" />
+                </div>
+              )}
             </article>
           ))}
         </div>
@@ -406,12 +411,12 @@ const ys = [0.64, 0.4, 0.66, 0.38, 0.64, 0.4, 0.6];
           </div>
         </article>
         <article class="honour honour-cimb" data-reveal>
+          <div class="honour-pic">
+            <Picture photo={photos.cimbAward} sizes="(max-width: 899px) 90vw, 40vw" caption={false} />
+          </div>
           <h3>{cimbAward.title}</h3>
           <p class="meta">{cimbAward.meta}</p>
           <p class="honour-body">{story.cimb.body}</p>
-          <div class="honour-pic">
-            <Picture photo={photos.cimbBoard} sizes="(max-width: 899px) 50vw, 18vw" caption={false} />
-          </div>
         </article>
         <article class="honour honour-gold" data-reveal>
           <span class="gold-ghost" aria-hidden="true">Gold</span>
@@ -493,9 +498,8 @@ const ys = [0.64, 0.4, 0.66, 0.38, 0.64, 0.4, 0.6];
               <li><span>{a.title}</span><span class="meta">{a.meta}</span></li>
             ))}
           </ul>
-          <Picture class="also-pic" photo={photos.ministry} sizes="(max-width: 900px) 70vw, 360px" />
-          <div class="also-gallery">
-            {gallery.map((g) => <Picture photo={g} sizes="(max-width: 900px) 80vw, 300px" />)}
+          <div class="also-collage">
+            {also.map((g) => <Picture photo={g} sizes="(max-width: 899px) 70vw, 260px" />)}
           </div>
         </div>
       )}

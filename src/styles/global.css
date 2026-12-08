@@ -467,11 +467,11 @@ a {
   white-space: nowrap;
 }
 .ln-1 {
-  font-size: min(10.2vw, 17vh);
+  font-size: min(10.2vw, 16vh);
   letter-spacing: 0.005em;
 }
 .ln-2 {
-  font-size: min(19.4vw, 32vh);
+  font-size: min(19.4vw, 30vh);
   margin-left: -0.025em;
   margin-top: 0.02em;
   text-shadow: 0 0.025em 0 rgba(0, 0, 0, 0.4);
@@ -620,7 +620,7 @@ a {
   position: absolute;
   z-index: 7;
   left: var(--pad);
-  bottom: clamp(60px, 19vh, 200px);
+  bottom: clamp(28px, calc((100vh - 700px) * 0.9), 200px);
   width: min(35rem, 44vw);
 }
 .kicker {
@@ -657,7 +657,7 @@ a {
 .hero-caption {
   position: absolute;
   z-index: 7;
-  left: 45vw;
+  left: 54vw;
   bottom: 11%;
   width: 10vw;
   min-width: 128px;
@@ -1098,6 +1098,20 @@ a {
   -webkit-text-stroke: 2px color-mix(in srgb, var(--chalk) 15%, transparent);
   pointer-events: none;
 }
+.beat-pic {
+  width: min(17rem, 100%);
+  margin-top: 18px;
+  transform: rotate(-2deg);
+}
+.beat:has(.beat-pic) {
+  min-height: 50vh;
+}
+.beat[data-step="4"] .pic {
+  --frame: var(--chalk);
+}
+.beat[data-step="4"] .pic figcaption {
+  color: var(--asphalt);
+}
 /* the result: a slab of lane paint, not a fourth grey paragraph */
 .beat[data-step="4"],
 .beat[data-step="4"].is-active {
@@ -1335,7 +1349,11 @@ a {
   background: var(--chalk);
   color: var(--ink);
 }
+html {
+  overscroll-behavior-x: none;
+}
 .cp-pin {
+  touch-action: pan-y;
   position: relative;
   height: 100svh;
   min-height: 560px;
@@ -1743,21 +1761,22 @@ a {
   filter: grayscale(1) contrast(1.05) brightness(1.3);
 }
 .honour-cimb {
-  grid-column: 4 / 12;
+  grid-column: 1 / 12;
   grid-row: 2;
-  margin-top: 3vw;
+  margin-top: 5vw;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(150px, 15vw, 230px);
-  column-gap: 3vw;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  column-gap: 4vw;
+  align-content: start;
 }
 .honour-cimb > :not(.honour-pic) {
-  grid-column: 1;
+  grid-column: 2;
 }
 .honour-pic {
-  grid-column: 2;
-  grid-row: 1 / span 4;
+  grid-column: 1;
+  grid-row: 1 / span 5;
   align-self: start;
-  transform: rotate(2.4deg);
+  transform: rotate(-2deg);
   --frame: #d9532a;
 }
 .honour-pic .frame img {
@@ -1946,6 +1965,14 @@ a {
   z-index: 2;
   margin-top: 16vh;
   padding-bottom: 4vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  column-gap: 5vw;
+  align-items: start;
+}
+.also > h3,
+.also > .also-list {
+  grid-column: 1;
 }
 .also h3 {
   font-size: clamp(2.2rem, 4vw, 3.6rem);
@@ -1956,7 +1983,6 @@ a {
   display: flex;
   flex-wrap: wrap;
   gap: 18px 0;
-  max-width: 62%;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1991,30 +2017,27 @@ a {
   display: block;
   margin-top: 4px;
 }
-.also-gallery {
-  display: flex;
-  gap: 2.4vw;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-top: 8vh;
+.also-collage {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 18px;
+  align-items: start;
 }
-.also-gallery .pic {
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 380px;
+.also-collage .pic:nth-child(1) {
+  grid-column: 1 / -1;
+  transform: rotate(1.6deg);
 }
-.also-gallery .pic:nth-child(odd) {
+.also-collage .pic:nth-child(2) {
+  grid-row: 2 / span 2;
   transform: rotate(-2deg);
 }
-.also-gallery .pic:nth-child(even) {
-  transform: rotate(1.8deg) translateY(2vh);
+.also-collage .pic:nth-child(3) {
+  transform: rotate(1.8deg);
 }
-.also-pic {
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: min(30%, 380px);
-  transform: rotate(2.4deg);
+.also-collage .pic:nth-child(4) {
+  transform: rotate(-1.4deg);
 }
 
 /* ==========================================================================
@@ -2686,27 +2709,18 @@ a {
   .also-list {
     max-width: none;
   }
-  .also-gallery {
-    flex-direction: column;
-    align-items: center;
-    gap: 24px;
+  .also {
+    display: block;
   }
-  .also-gallery .pic {
-    width: 72vw;
-    max-width: none;
-    flex: none;
+  .also-collage {
+    margin-top: 32px;
   }
   .honour-cimb {
     display: block;
   }
   .honour-pic {
-    width: 46vw;
-    margin: 24px 0 0 auto;
-  }
-  .also-pic {
-    position: relative;
-    width: 70vw;
-    margin: 28px 0 0 auto;
+    width: 78vw;
+    margin: 0 0 22px -6vw;
   }
 
   .contact-title {
