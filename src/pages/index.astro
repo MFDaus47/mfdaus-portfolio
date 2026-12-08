@@ -18,6 +18,7 @@ import {
   blastBeats,
   quote,
   timeline,
+  gallery,
 } from "../content";
 
 const cvLink = site.cvPdfReady ? site.cvPdfHref : site.cvHref;
@@ -408,6 +409,9 @@ const ys = [0.64, 0.4, 0.66, 0.38, 0.64, 0.4, 0.6];
           <h3>{cimbAward.title}</h3>
           <p class="meta">{cimbAward.meta}</p>
           <p class="honour-body">{story.cimb.body}</p>
+          <div class="honour-pic">
+            <Picture photo={photos.cimbBoard} sizes="(max-width: 899px) 50vw, 18vw" caption={false} />
+          </div>
         </article>
         <article class="honour honour-gold" data-reveal>
           <span class="gold-ghost" aria-hidden="true">Gold</span>
@@ -474,13 +478,10 @@ const ys = [0.64, 0.4, 0.66, 0.38, 0.64, 0.4, 0.6];
         <div class="replay-copy">
           <h3>{story.title}</h3>
           <p class="replay-meta">{story.date} · {story.role}</p>
-          <div class="video-wrap" data-youtube={story.youtube.id} data-start={String(story.youtube.start)}>
-            <button class="video-facade btn btn-primary magnetic" type="button"><span>Watch the speech</span></button>
-          </div>
-          <p class="replay-note">
-            Plays from YouTube at 2:37:40 ·
-            <a href={story.youtube.href} rel="noopener noreferrer">open on YouTube</a>
+          <p class="video-wrap">
+            <a class="video-facade btn btn-primary magnetic" href={story.youtube.href} target="_blank" rel="noopener noreferrer"><span>Watch the speech</span></a>
           </p>
+          <p class="replay-note">Opens YouTube in a new tab at 2:37:40.</p>
         </div>
       </div>
 
@@ -493,6 +494,9 @@ const ys = [0.64, 0.4, 0.66, 0.38, 0.64, 0.4, 0.6];
             ))}
           </ul>
           <Picture class="also-pic" photo={photos.ministry} sizes="(max-width: 900px) 70vw, 360px" />
+          <div class="also-gallery">
+            {gallery.map((g) => <Picture photo={g} sizes="(max-width: 900px) 80vw, 300px" />)}
+          </div>
         </div>
       )}
     </section>
@@ -523,20 +527,4 @@ const ys = [0.64, 0.4, 0.66, 0.38, 0.64, 0.4, 0.6];
     <a href="#grid">Back to the grid</a>
   </footer>
 
-  <script>
-    const facades = document.querySelectorAll<HTMLElement>("[data-youtube]");
-    facades.forEach((wrap) => {
-      wrap.querySelector("button")?.addEventListener("click", () => {
-        const id = wrap.dataset.youtube;
-        const start = wrap.dataset.start ?? "0";
-        const iframe = document.createElement("iframe");
-        iframe.src = `https://www.youtube-nocookie.com/embed/${id}?start=${start}&autoplay=1`;
-        iframe.title = "Graduates’ speech on YouTube";
-        iframe.allow =
-          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
-        iframe.allowFullscreen = true;
-        wrap.replaceChildren(iframe);
-      });
-    });
-  </script>
 </Base>

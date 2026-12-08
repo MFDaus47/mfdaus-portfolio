@@ -99,6 +99,41 @@ export const photos = {
       { file: 1200, w: 1200 },
     ],
   },
+  spm: {
+    id: "spm-ceremony",
+    alt: "Students holding their SPM grade cards at the results announcement ceremony, SMK Sultan Abdul Jalil.",
+    caption: "SPM results ceremony, SMK Sultan Abdul Jalil.",
+    width: 2000,
+    height: 1333,
+    variants: [
+      { file: 800, w: 800 },
+      { file: 1200, w: 1200 },
+    ],
+  },
+  duta: {
+    id: "duta-perpaduan",
+    alt: "Muhammad Firdaus from behind in a Duta Perpaduan jacket, facing the stage at Program Kepimpinan Harapan Ke-21.",
+    caption: "Duta Perpaduan, Program Kepimpinan Harapan Ke-21, September 2023.",
+    width: 960,
+    height: 1280,
+    variants: [{ file: 800, w: 800 }],
+  },
+  speaking: {
+    id: "campus-speaking",
+    alt: "Muhammad Firdaus standing with a microphone, speaking to a seated audience at a campus session.",
+    caption: "Speaking at a campus session.",
+    width: 1080,
+    height: 720,
+    variants: [{ file: 800, w: 800 }],
+  },
+  appointment: {
+    id: "barokah-appointment",
+    alt: "Ten people in formal dress holding UTHM folders in front of the Dewan Barokah Sri Village sign.",
+    caption: "Appointment ceremony, Dewan Barokah Sri Village.",
+    width: 1280,
+    height: 960,
+    variants: [{ file: 800, w: 800 }],
+  },
   ministry: {
     id: "ministry-higher-education",
     alt: "Five people standing together at the Ministry of Higher Education.",
@@ -116,7 +151,7 @@ export const hero = {
   name: "Muhammad Firdaus",
   kicker: "Back-end developer · CIMB ASEAN Scholar · UTHM",
   statement:
-    "I build reliable back-end systems, APIs and databases first, and I build them for people who need them: from Johor STEM Hub’s live platform to B.L.A.S.T., the iDRIVE 2024 Gold wearable that keeps blind sprinters in their lane.",
+    "I build reliable back-end systems for people who need them, from Johor STEM Hub’s platform to B.L.A.S.T., the Gold-winning wearable that keeps blind sprinters in their lane.",
   statementShort: "I build back-end systems that keep people on course.",
   captionShort: "Graduate representative speech, 25th Convocation, 6 December 2025.",
   location: "Kluang, Johor, Malaysia",
@@ -447,6 +482,8 @@ export const quote = {
   source: "Graduate representative speech, 6 December 2025",
 };
 
+export const gallery = [photos.duta, photos.speaking, photos.appointment];
+
 export type Checkpoint = {
   id: string;
   mark: string;
@@ -463,7 +500,7 @@ export const timeline: Checkpoint[] = [
     mark: "CP 01",
     title: "SMK Sultan Abdul Jalil",
     meta: "Kluang, Johor · SPM 8A. UTHM was the first choice.",
-    photo: null,
+    photo: photos.spm,
     bg: "kluang",
   },
   {
