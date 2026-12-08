@@ -1458,6 +1458,36 @@ a {
   font-size: 0.82rem;
   color: #4a443b;
 }
+.cp-link {
+  color: var(--ink);
+  text-decoration-thickness: 2px;
+}
+/* faint Kluang station and rail line behind the first checkpoint */
+.cp-bg {
+  position: absolute;
+  left: 4%;
+  top: 8%;
+  z-index: 1;
+  width: 92%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+.cp-bg-word {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 150px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  opacity: 0.09;
+}
+.cp-bg-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  opacity: 0.1;
+}
 .side-above .cp-copy {
   bottom: calc((1 - var(--y)) * 100% + 30px);
 }

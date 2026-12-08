@@ -524,7 +524,7 @@ function initCheckpoints() {
     onUpdate: (self) => cp.setHead(start() * self.progress),
   });
 
-  gsap.to(track, {
+  const run = gsap.to(track, {
     x: () => -dist(),
     ease: "none",
     scrollTrigger: {
@@ -555,6 +555,40 @@ function initCheckpoints() {
       },
     },
   });
+
+  // sideways input (trackpad, shift-wheel, touch swipe) drives the run like a vertical scroll
+  const st = run.scrollTrigger!;
+  window.addEventListener(
+    "wheel",
+    (e) => {
+      if (!st.isActive || e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      window.scrollBy({ top: e.deltaX, behavior: "instant" });
+    },
+    { passive: false },
+  );
+  let tx = 0;
+  let ty = 0;
+  let lock = false;
+  pin.addEventListener("touchstart", (e) => {
+    tx = e.touches[0].clientX;
+    ty = e.touches[0].clientY;
+    lock = false;
+  }, { passive: true });
+  pin.addEventListener(
+    "touchmove",
+    (e) => {
+      const x = e.touches[0].clientX;
+      const y = e.touches[0].clientY;
+      if (!lock && Math.abs(x - tx) > Math.abs(y - ty) + 4) lock = true;
+      if (lock && e.cancelable) {
+        e.preventDefault();
+        window.scrollBy({ top: tx - x, behavior: "instant" });
+        tx = x;
+      }
+    },
+    { passive: false },
+  );
 
   // staggered entrance for the title
   const title = SplitText.create(".cp-title", { type: "chars", charsClass: "ch" });

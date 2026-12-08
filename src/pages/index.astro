@@ -26,6 +26,7 @@ const cvVerb = site.cvPdfReady ? "Download " : "View ";
 const showNotes = flags.showPlaceholders || import.meta.env.DEV;
 const kindLabel: Record<string, string> = {
   current: "Current",
+  past: "Outsourced",
   freelance: "Live / freelance",
   personal: "Personal",
 };
@@ -318,7 +319,7 @@ const ys = [0.64, 0.4, 0.66, 0.38, 0.64, 0.4, 0.6];
             )}
             {item.href && (
               <p class="job-link">
-                <a href={item.href} rel="noopener noreferrer">GitHub</a>
+                <a href={item.href} rel="noopener noreferrer">{item.linkLabel ?? "GitHub"}</a>
               </p>
             )}
             {showNotes && item.placeholderNote && <p role="note">{item.placeholderNote}</p>}
@@ -348,11 +349,19 @@ const ys = [0.64, 0.4, 0.66, 0.38, 0.64, 0.4, 0.6];
           <ol class="cps">
             {timeline.map((cp, i) => (
               <li class={`cp-item side-${photoSides[i]}`} id={`cp-${cp.id}`} style={`--y:${ys[i]}`}>
+                {cp.bg === "kluang" && (
+                  <svg class="cp-bg" viewBox="0 0 520 300" aria-hidden="true" focusable="false">
+                    <text x="0" y="150" class="cp-bg-word">KLUANG</text>
+                    <path class="cp-bg-line" d="M20 270 H500 M60 270 V210 H130 V170 L170 140 L210 170 V210 H300 V190 H420 V270 M95 235 H110 M240 235 H260 M340 235 H370" />
+                    <path class="cp-bg-line" d="M0 288 H520 M0 298 H520" />
+                  </svg>
+                )}
                 <span class="cp-num" aria-hidden="true">{no(i + 1)}</span>
                 <span class="cp-anchor" aria-hidden="true"></span>
                 <div class="cp-copy">
                   <h3>{cp.title}</h3>
                   <p>{cp.meta}</p>
+                  {cp.link && <p><a class="cp-link" href={cp.link.href} rel="noopener noreferrer">{cp.link.label}</a></p>}
                 </div>
                 {cp.photo && (
                   <div class="snap">

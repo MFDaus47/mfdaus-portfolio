@@ -19,7 +19,7 @@ There is no test suite. Verify by building and looking at the page at 1440 and 3
 
 One static Astro 5 page (`src/pages/index.astro`) plus a printable `/cv` page. No backend. Three files carry almost everything:
 
-- `src/content.ts` is the only place facts live (copy, dates, awards, timeline, contact). Templates read from it; do not hard-code facts in markup. Some copy has a mobile variant (`hero.statementShort`) or is derived from other data (`story.lapIntro` says "Seven checkpoints", which must match `timeline.length`). Items with `placeholder: true` are hidden in production and only shown in `astro dev` (`showNotes` in `index.astro`), so check layout in a built preview, not just dev.
+- `src/content.ts` is the only place facts live (copy, dates, awards, timeline, contact). Templates read from it; do not hard-code facts in markup. Some copy has a mobile variant (`hero.statementShort`) or is derived from other data (`story.lapIntro` says "Five checkpoints", which must match `timeline.length`). Items with `placeholder: true` are hidden in production and only shown in `astro dev` (`showNotes` in `index.astro`), so check layout in a built preview, not just dev.
 - `src/styles/global.css` is one file, in section order: hero, figures, B.L.A.S.T, work, checkpoints, finish, awards, contact, then one `@media (max-width: 899px)` block for phones, then a `prefers-reduced-motion: reduce` block at the end. Mobile is a separate composition, not a scaled desktop, so a section change usually needs edits in both the base rules and the media block.
 - `src/scripts/motion.ts` is the only script (imported from `Base.astro`). It builds everything with GSAP + ScrollTrigger + DrawSVG + SplitText inside `gsap.matchMedia()`.
 
@@ -30,6 +30,7 @@ One static Astro 5 page (`src/pages/index.astro`) plus a printable `/cv` page. N
 - **Reduced motion.** `stillMode()` builds no pins or reveals. The Finish stage, Checkpoints (native horizontal swipe with scroll-snap) and the B.L.A.S.T lane must stay fully readable in that mode; check it after touching them.
 - **Pins.** Checkpoints and Finish are pinned. On phones each checkpoint is exactly 100vw and the pin uses `snap` with `inertia: false`; with inertia on, a jump scrolls to the wrong checkpoint. Finish type is sized from its container (`cqi`), not the viewport, so the longest line always fits.
 - **Hero images are baked** by `scripts/make-assets.mjs`, not filtered in the browser. Do not replace them with CSS blur or glow. The `.rig img` rule sets `max-width: none` because the global `img { max-width: 100% }` otherwise squashes the aura.
+- **Sideways input.** Wheel `deltaX` and horizontal touch swipes over the pinned Checkpoints run are forwarded to `window.scrollBy` in `initCheckpoints()`, so they advance the run like vertical scroll.
 - **Headings.** Titles that slide in animate `opacity` only. `autoAlpha` sets `visibility: hidden`, which hides headings from assistive tech and triggers heading-order failures.
 - **SplitText** uses `aria: "none"` on spans, so no `aria-label` lands on non-landmark elements.
 
