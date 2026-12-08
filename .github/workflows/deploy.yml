@@ -1,0 +1,39 @@
+name: Deploy to server
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+
+      # The key can only run rsync into /var/www/mfdaus.dev (forced rrsync on the server).
+      - name: Sync dist to the server
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          echo "201.18.215.51 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHerp062qiWTacO3YOq/THhrxPwPj8MUsWWpMC4NQdA2" > ~/.ssh/known_hosts
+          rsync -rlt --delete --chmod=D755,F644 -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" dist/ root@201.18.215.51:/
+
+      - name: Smoke test
+        run: curl -fsS -o /dev/null https://mfdaus.dev/
