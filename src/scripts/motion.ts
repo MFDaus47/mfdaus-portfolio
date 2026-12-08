@@ -695,12 +695,16 @@ function initVelocity() {
 function initMagnetic() {
   const items = $$(".magnetic").map((el) => {
     const inner = el.querySelector<HTMLElement>(":scope > span");
+    const ring = el.parentElement?.querySelector<SVGElement>(":scope > .c-ring") ?? null;
     return {
       el,
       x: gsap.quickTo(el, "x", { duration: 0.5, ease: "power3.out" }),
       y: gsap.quickTo(el, "y", { duration: 0.5, ease: "power3.out" }),
       ix: inner ? gsap.quickTo(inner, "x", { duration: 0.5, ease: "power3.out" }) : null,
       iy: inner ? gsap.quickTo(inner, "y", { duration: 0.5, ease: "power3.out" }) : null,
+      // the hand-drawn ring around the e-mail address travels with the link instead of staying behind
+      rx: ring ? gsap.quickTo(ring, "x", { duration: 0.5, ease: "power3.out" }) : null,
+      ry: ring ? gsap.quickTo(ring, "y", { duration: 0.5, ease: "power3.out" }) : null,
       on: false,
     };
   });
@@ -721,12 +725,16 @@ function initMagnetic() {
           m.y(dy * 0.34);
           m.ix?.(dx * 0.12);
           m.iy?.(dy * 0.14);
+          m.rx?.(dx * 0.28);
+          m.ry?.(dy * 0.34);
         } else if (m.on) {
           m.on = false;
           m.x(0);
           m.y(0);
           m.ix?.(0);
           m.iy?.(0);
+          m.rx?.(0);
+          m.ry?.(0);
         }
       });
     },

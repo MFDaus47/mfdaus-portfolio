@@ -143,7 +143,7 @@ export const photos = {
   meeting: {
     id: "campus-meeting",
     alt: "Muhammad Firdaus in a black suit speaking at a long meeting table in a campus hall.",
-    caption: "Speaking at a campus meeting.",
+    caption: "Meeting session with Jabatan Perpaduan Negara dan Integrasi Nasional.",
     width: 2000,
     height: 1333,
     variants: [{ file: 800, w: 800 }],
@@ -151,7 +151,7 @@ export const photos = {
   appointment: {
     id: "barokah-appointment",
     alt: "Ten people in formal dress holding UTHM folders in front of the Dewan Barokah Sri Village sign.",
-    caption: "Appointment ceremony, Dewan Barokah Sri Village.",
+    caption: "Appointment ceremony of Dewan Perwakilan Mahasiswa, Dewan Barokah Sri Village.",
     width: 1280,
     height: 960,
     variants: [{ file: 800, w: 800 }],
@@ -215,7 +215,7 @@ export const blast = {
       "Muhammad Firdaus",
       "Iskandar Dzulkarnain bin Abdullah",
       "Auji Amalin binti Adam",
-      "Shelena Soosay Nathan",
+      "Dr. Shelena Soosay Nathan",
     ],
   },
   photos: [

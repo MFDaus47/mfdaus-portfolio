@@ -1370,6 +1370,8 @@ html {
   will-change: transform;
 }
 .cp-line {
+  /* own layer: redrawing the racing line must not re-raster the photos and text in the track */
+  will-change: transform;
   position: absolute;
   left: 0;
   top: 0;
