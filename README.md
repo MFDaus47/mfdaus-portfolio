@@ -2,7 +2,14 @@
 
 Static e-portfolio for **Muhammad Firdaus** (MFDaus): Malaysian IT student, CIMB ASEAN Scholar, aspiring back-end developer. Built for recruiters. Stack is Astro, static HTML, no backend.
 
-Design: the page is a sprint lane — asphalt grain, chalk lane marks, and a single orange racing line that draws on load then scrubs with scroll (GSAP ScrollTrigger). B.L.A.S.T is a pinned top-down track story on desktop and a swipeable beat sequence on mobile.
+Design: life as a race. Asphalt, lane chalk and one orange racing line that weaves behind and in front of a layered hero (blurred back plate, giant name, rostrum cutout with contact shadow and rim light) and keeps drawing as you scroll (GSAP ScrollTrigger + DrawSVG). B.L.A.S.T is the lead case study with a lane diagram that follows the runner. The timeline is a pinned horizontal run of checkpoints on the line, and the speech quote ends on a finish/start-line scene.
+
+Image layers for the hero are baked, not filtered in the browser:
+
+```bash
+node scripts/make-assets.mjs    # hero plate, aura, rim, small cutout
+node scripts/make-textures.mjs  # dry-brush mask and film grain tiles
+```
 
 ## Run locally
 

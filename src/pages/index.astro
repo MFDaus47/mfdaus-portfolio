@@ -1,7 +1,8 @@
 ---
 import Base from "../layouts/Base.astro";
-import RacingLine from "../components/RacingLine.astro";
 import Picture from "../components/Picture.astro";
+import TrackLine from "../components/TrackLine.astro";
+import Skid from "../components/Skid.astro";
 import {
   site,
   hero,
@@ -20,382 +21,499 @@ import {
 } from "../content";
 
 const cvLink = site.cvPdfReady ? site.cvPdfHref : site.cvHref;
+// the PDF is not published yet, so the button opens the HTML CV page and says so
+const cvVerb = site.cvPdfReady ? "Download " : "View ";
 const showNotes = flags.showPlaceholders || import.meta.env.DEV;
-const showPhotoSlots = import.meta.env.DEV;
 const kindLabel: Record<string, string> = {
   current: "Current",
   freelance: "Live / freelance",
   personal: "Personal",
 };
+const no = (n: number) => String(n).padStart(2, "0");
+const t = Object.fromEntries(telemetry.map((x) => [x.id, x]));
+const [first, ...rest] = hero.name.split(" ");
 
-const featuredWork = work.filter((item) => item.id === "hrms");
-const midWork = work.filter((item) => item.id === "stem" || item.id === "scholarshipinfo");
-const stripWork = work.filter((item) => !["hrms", "stem", "scholarshipinfo"].includes(item.id));
+// "This isn’t the finish line. It’s the start of a harder race."
+const sentences = quote.text.split(/(?<=\.)\s+/);
+const s1 = sentences[0].replace("finish line", '<s class="x-out">finish line<svg viewBox="0 0 500 70" preserveAspectRatio="none" aria-hidden="true"><path d="M-6 44 C 70 14, 150 60, 240 30 S 400 52, 508 18" /></svg></s>');
+const s2 = (sentences[1] ?? "").replace(
+  "a harder race.",
+  '<span class="fq-last"><em class="x-under">a harder race<svg viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path d="M-6 26 C 90 6, 200 34, 320 14 S 520 30, 606 8" /></svg></em>.</span>',
+);
 
-const countValue = (id: string, value: string) => {
-  if (id === "cgpa") return "3.78";
-  if (id === "letters") return "200";
-  return value;
-};
-const isNumeric = (id: string) => id === "cgpa" || id === "letters";
+const [leadAward, cimbAward, goldAward] = achievements.awards.featured;
+// "Chancellor’s Award (Anugerah Canselor)" -> headline + Malay name
+const leadParts = leadAward.title.match(/^(.*?)\s*\((.*)\)\s*$/);
+const leadMain = leadParts?.[1] ?? leadAward.title;
+const leadAlt = leadParts?.[2] ?? "";
+const more = [
+  ...achievements.awards.more,
+  ...achievements.leadership.more,
+  ...achievements.community.more,
+];
 
-const hasMore =
-  achievements.awards.more.length +
-    achievements.leadership.more.length +
-    achievements.community.more.length >
-  0;
+const photoSides = ["above", "below", "above", "below", "above", "below", "above"];
+const ys = [0.64, 0.4, 0.66, 0.38, 0.64, 0.4, 0.6];
 ---
 
 <Base>
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    type="image/webp"
+    href="/photos/hero-plate-1280.webp"
+    imagesrcset="/photos/hero-plate-720.webp 720w, /photos/hero-plate-1280.webp 1280w"
+    imagesizes="100vw"
+  />
   <div class="grain" aria-hidden="true"></div>
-  <RacingLine />
+
   <main id="main">
+    <!-- 01 · HERO -->
     <section class="hero" id="grid" aria-labelledby="name">
-      <div class="hero-media">
-        <Picture photo={hero.photo} eager={true} sizes="100vw" caption={false} />
-      </div>
-      <div class="hero-inner">
-        <p class="marks">ON YOUR MARKS<span class="cursor-blink"></span></p>
-        <p class="lane-label">LANE 01 / GRID</p>
-        <h1 id="name">{hero.name}</h1>
-        <p class="kicker">{hero.kicker}</p>
-        <p class="statement">{hero.statement}</p>
-        <p class="hero-meta">
-          <span>{hero.location}</span>
-          <span>{hero.status}</span>
-        </p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="#blast">View B.L.A.S.T</a>
-          <a class="btn btn-ghost" href={cvLink}>Download CV</a>
-          <a class="btn btn-ghost" href={site.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
+      <div class="hero-stage">
+        <div class="plate">
+          <picture>
+            <source
+              type="image/webp"
+              srcset="/photos/hero-plate-720.webp 720w, /photos/hero-plate-1280.webp 1280w"
+              sizes="100vw"
+            />
+            <img src="/photos/hero-plate-1280.webp" alt="" width="1280" height="853" fetchpriority="high" decoding="async" />
+          </picture>
         </div>
-        <div class="start-hash" aria-hidden="true">
-          <span></span><span></span><span></span><span></span>
+        <div class="scrim" aria-hidden="true"></div>
+
+        <div class="floor" aria-hidden="true">
+          <svg viewBox="0 0 1440 300" preserveAspectRatio="none" focusable="false">
+            <defs>
+              <linearGradient id="fl" x1="0" y1="0" x2="0" y2="300" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#ece6d8" stop-opacity="0" />
+                <stop offset="0.55" stop-color="#ece6d8" stop-opacity="0.5" />
+                <stop offset="1" stop-color="#ece6d8" stop-opacity="0.8" />
+              </linearGradient>
+            </defs>
+            <g stroke="url(#fl)" stroke-width="3" fill="none" vector-effect="non-scaling-stroke">
+              <path d="M-560 300 L 640 0" />
+              <path d="M-200 300 L 676 0" />
+              <path d="M160 300 L 700 0" />
+              <path d="M520 300 L 716 0" />
+              <path d="M880 300 L 728 0" />
+              <path d="M1240 300 L 744 0" />
+              <path d="M1600 300 L 768 0" />
+              <path d="M1960 300 L 800 0" />
+            </g>
+            <path d="M0 118 L1440 118" stroke="#ece6d8" stroke-opacity="0.55" stroke-width="5" fill="none" />
+          </svg>
         </div>
-      </div>
-      <div class="splits" aria-label="Verified figures">
-        {telemetry.map((row) => (
-          <div class="bib">
-            <div class="bib-num" data-count={isNumeric(row.id) ? countValue(row.id, row.value) : undefined}>
-              {row.value}
-            </div>
-            <div class="bib-label">{row.label}</div>
+
+        <Skid variant="a" class="skid-hero" />
+
+        <h1 class="hero-name" id="name">
+          <span class="ln ln-1">{first}</span>
+          <span class="ln ln-2">{rest.join(" ")}</span>
+        </h1>
+
+        <TrackLine
+          class="line-back"
+          pts="-0.04,0.99 0.2,0.92 0.44,0.8 0.6,0.58 0.7,0.3 0.78,0.14 0.97,0.3 0.98,0.58 0.84,0.84 0.66,0.91 0.5,0.99 0.45,1.04"
+          ptsM="-0.05,0.9 0.22,0.86 0.5,0.78 0.64,0.58 0.7,0.36 0.8,0.28 1.02,0.44 0.98,0.7 0.8,0.82 0.6,0.9 0.44,1.02"
+        />
+
+        <div class="rig">
+          <div class="rig-inner">
+            <img class="aura" src="/photos/rostrum-aura.webp" width="905" height="1171" alt="" decoding="async" />
+            <picture>
+              <source media="(max-width: 700px)" srcset="/photos/rostrum-cutout-480.webp" type="image/webp" />
+              <img
+                class="cutout"
+                src="/photos/rostrum-cutout.webp"
+                width="725"
+                height="991"
+                alt="Muhammad Firdaus in academic dress at the rostrum during UTHM’s 25th Convocation."
+                decoding="async"
+                fetchpriority="high"
+              />
+            </picture>
+            <img class="rim" src="/photos/rostrum-rim.webp" width="725" height="991" alt="" decoding="async" />
+            <span class="contact-shadow" aria-hidden="true"></span>
           </div>
+        </div>
+
+        <TrackLine
+          class="line-front"
+          pts="-0.04,0.99 0.2,0.92 0.44,0.8 0.6,0.58 0.7,0.3 0.78,0.14 0.97,0.3 0.98,0.58 0.84,0.84 0.66,0.91 0.5,0.99 0.45,1.04"
+          ptsM="-0.05,0.9 0.22,0.86 0.5,0.78 0.64,0.58 0.7,0.36 0.8,0.28 1.02,0.44 0.98,0.7 0.8,0.82 0.6,0.9 0.44,1.02"
+        />
+
+        <div class="streaks" aria-hidden="true">
+          <i style="--t:18%;--l:4%;--w:22vw;--d:7s;--o:0s"></i>
+          <i style="--t:31%;--l:30%;--w:34vw;--d:9s;--o:-3s"></i>
+          <i style="--t:46%;--l:-6%;--w:28vw;--d:8s;--o:-5s"></i>
+          <i style="--t:63%;--l:48%;--w:20vw;--d:6s;--o:-2s"></i>
+          <i style="--t:77%;--l:12%;--w:30vw;--d:10s;--o:-6s"></i>
+        </div>
+
+        <div class="hero-copy" data-hide>
+          <p class="kicker">{hero.kicker}</p>
+          <p class="statement">
+            <span class="st-long">{hero.statement}</span>
+            <span class="st-short">{hero.statementShort}</span>
+          </p>
+          <p class="hero-meta">
+            <span>{hero.location}</span>
+            <span>{hero.status}</span>
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary magnetic" href="#work"><span>View work</span></a>
+            <a class="btn btn-ghost magnetic" href={cvLink}><span><span class="lg">{cvVerb}</span>CV</span></a>
+            <a class="btn btn-ghost magnetic" href={site.linkedin} rel="noopener noreferrer" target="_blank"><span>LinkedIn</span></a>
+          </div>
+        </div>
+
+        <p class="hero-caption" aria-hidden="true" data-hide>
+          <svg viewBox="0 0 90 70" focusable="false"><path d="M4 8 C 38 0, 80 18, 84 62 M84 62 L 72 50 M84 62 L 90 44" /></svg>
+          {hero.captionShort}
+        </p>
+      </div>
+    </section>
+
+    <!-- 02 · FIGURES -->
+    <section class="figures" aria-label="Verified figures">
+      <Skid variant="b" class="skid-figs" />
+      <TrackLine
+        pts="0.46,-0.02 0.4,0.3 0.58,0.5 0.7,0.78 0.8,1.02"
+        ptsM="0.45,-0.02 0.3,0.2 0.7,0.45 0.5,0.7 0.78,1.02"
+        w={6}
+      />
+      <div class="fig fig-cgpa">
+        <b class="fig-v paint" data-count="3.78" data-skew>{t.cgpa.value}</b>
+        <span class="fig-l">{t.cgpa.label}</span>
+        <span class="fig-n">{t.cgpa.note}</span>
+      </div>
+      <div class="fig fig-cimb">
+        <b class="fig-v" data-skew>{t.cimb.value}</b>
+        <span class="fig-l">{t.cimb.label}</span>
+        <span class="fig-n">{t.cimb.note}</span>
+      </div>
+      <div class="fig fig-gold">
+        <span class="slab" aria-hidden="true"></span>
+        <b class="fig-v" data-skew>{t.idrive.value}</b>
+        <span class="fig-l">{t.idrive.label}</span>
+        <span class="fig-n">{t.idrive.note}</span>
+      </div>
+      <div class="fig fig-dean">
+        <b class="fig-v">{t.dean.value}</b>
+        <span class="fig-l">{t.dean.label}</span>
+        <span class="fig-n">{t.dean.note}</span>
+      </div>
+      <div class="fig fig-letters">
+        <b class="fig-v"><span class="tilde">~</span><span data-count="200">200</span></b>
+        <span class="fig-l">{t.letters.label}</span>
+        <span class="fig-n">{t.letters.note}</span>
+      </div>
+    </section>
+
+    <!-- 03 · B.L.A.S.T -->
+    <section class="blast" id="blast">
+      <TrackLine
+        pts="0.78,-0.02 0.66,0.05 0.5,0.1 0.44,0.24 0.45,0.5 0.43,0.72 0.5,0.9 0.62,1.02"
+        ptsM="0.78,-0.02 0.4,0.04 0.04,0.14 0.1,0.5 0.6,0.8 0.62,1.02"
+        w={6}
+      />
+      <div class="blast-grid">
+        <h2 class="blast-title paint" data-skew><span>{blast.name}</span></h2>
+        <header class="blast-head">
+          <p class="case-tag">Lead case study · {blast.dates}</p>
+          <p class="blast-full">{blast.fullName}</p>
+          <p class="blast-sum">{blast.summary}</p>
+          <p class="blast-role"><strong>Role.</strong> {blast.role.text}</p>
+          <ul class="stack">
+            {blast.tech.map((x) => <li class="chip">{x}</li>)}
+          </ul>
+        </header>
+
+        <div class="lane" aria-hidden="true">
+          <svg class="lane-svg" viewBox="0 0 420 640" data-step="1" focusable="false">
+            <defs>
+              <pattern id="chk" width="16" height="16" patternUnits="userSpaceOnUse">
+                <rect width="8" height="8" fill="#ece6d8" />
+                <rect x="8" y="8" width="8" height="8" fill="#ece6d8" />
+              </pattern>
+            </defs>
+            <g class="lane-lines">
+              <line x1="15" y1="-10" x2="15" y2="650" />
+              <line x1="145" y1="-10" x2="145" y2="650" />
+              <line x1="275" y1="-10" x2="275" y2="650" />
+              <line x1="405" y1="-10" x2="405" y2="650" />
+            </g>
+            <g class="lane-seen">
+              <line x1="145" y1="70" x2="145" y2="580" />
+              <line x1="275" y1="70" x2="275" y2="580" />
+            </g>
+            <line class="start-line" x1="145" y1="582" x2="275" y2="582" />
+            <rect class="finish-band" x="145" y="46" width="130" height="24" fill="url(#chk)" />
+            <path
+              class="run-trail"
+              d="M210 575 C 208 520 168 500 154 440 C 146 405 176 385 206 340 C 232 302 270 290 268 232 C 266 188 232 150 212 112 L 210 64"
+            />
+            <g class="lane-notes">
+              <text class="note n1" x="26" y="440"><tspan x="26">NEEDS A</tspan><tspan x="26" dy="26">SIGHTED</tspan><tspan x="26" dy="26">GUIDE</tspan></text>
+              <text class="note n2" x="26" y="250"><tspan x="26">OPENCV</tspan><tspan x="26" dy="26">READS THE</tspan><tspan x="26" dy="26">PAINTED</tspan><tspan x="26" dy="26">LINES</tspan></text>
+              <text class="note n3" x="289" y="380"><tspan x="289">LEFT OR</tspan><tspan x="289" dy="26">RIGHT TONE</tspan><tspan x="289" dy="26">STEERS BACK</tspan></text>
+              <g class="note n4">
+                <rect x="284" y="86" width="126" height="108" />
+                <text x="294" y="158" class="gold-word">GOLD</text>
+                <text x="296" y="184" class="gold-sub">iDRIVE 2024</text>
+              </g>
+            </g>
+            <g class="runner">
+              <polygon class="cone" points="0,-4 -62,-170 62,-170" />
+              <circle class="runner-ring" r="15" />
+              <circle class="runner-dot" r="7" />
+            </g>
+            <g class="cue cue-l">
+              <path d="M-26 -8 q-9 8 0 16" /><path d="M-36 -14 q-14 14 0 28" /><path d="M-46 -20 q-19 20 0 40" />
+            </g>
+            <g class="cue cue-r">
+              <path d="M26 -8 q9 8 0 16" /><path d="M36 -14 q14 14 0 28" /><path d="M46 -20 q19 20 0 40" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="beats">
+          {blastBeats.map((beat, i) => (
+            <article class="beat" data-step={i + 1}>
+              <span class="beat-no" aria-hidden="true">{no(i + 1)}</span>
+              <h3>{beat.title}</h3>
+              <p>{beat.body}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · WORK -->
+    <section class="work" id="work">
+      <Skid variant="c" class="skid-work" />
+      <TrackLine
+        pts="0.62,-0.02 0.7,0.14 0.5,0.3 0.3,0.46 0.4,0.66 0.74,0.8 0.52,1.02"
+        ptsM="0.62,-0.02 0.8,0.1 0.2,0.32 0.7,0.58 0.2,0.8 0.52,1.02"
+        w={6}
+      />
+      <h2 class="work-title paint" data-skew aria-label="Work"><span>Work</span></h2>
+      <div class="cluster">
+        {work.map((item, i) => (
+          <article class={`job job-${item.id}`} data-reveal>
+            <span class="ghost" aria-hidden="true">{no(i + 1)}</span>
+            {item.kind === "current" && <span class="stamp" aria-hidden="true">Live</span>}
+            <p class="kind">{kindLabel[item.kind]}{item.dates ? ` · ${item.dates}` : ""}</p>
+            <h3>{item.kind === "personal" ? item.title : item.org}</h3>
+            <p class="org">{item.kind === "personal" ? item.org : item.title}</p>
+            <p class="job-sum">{item.summary}</p>
+            {item.stackConfirmed && item.stack.length > 0 && (
+              <ul class="stack">
+                {item.stack.map((x) => <li class="chip">{x}</li>)}
+              </ul>
+            )}
+            {item.href && (
+              <p class="job-link">
+                <a href={item.href} rel="noopener noreferrer">GitHub</a>
+              </p>
+            )}
+            {showNotes && item.placeholderNote && <p role="note">{item.placeholderNote}</p>}
+          </article>
         ))}
       </div>
     </section>
 
-    <section class="section blast-section" id="blast">
-      <div class="blast-desktop" id="blast-pin">
-        <p class="lane-mark wrap-mark">LANE 02 / B.L.A.S.T</p>
-        <div class="blast-stage">
-          <svg class="track-svg" viewBox="0 0 400 240" role="img" aria-label="Top-down sprint lane with a runner guided by camera and audio">
-            <rect width="400" height="240" fill="#1a1814" />
-            <g fill="none" stroke="#ece6d8" stroke-width="3" opacity="0.45">
-              <path d="M40 220 C40 120, 40 80, 200 24 C360 80, 360 120, 360 220" />
-              <path d="M72 220 C72 128, 72 96, 200 44 C328 96, 328 128, 328 220" />
-              <path d="M104 220 C104 136, 104 108, 200 64 C296 108, 296 136, 296 220" />
-              <path d="M136 220 C136 148, 136 124, 200 86 C264 124, 264 148, 264 220" />
-            </g>
-            <path
-              d="M200 220 C200 150, 200 110, 200 28"
-              fill="none"
-              stroke="#e4572e"
-              stroke-width="2.4"
-              stroke-dasharray="8 6"
-            />
-            <g class="blast-detect" opacity="0" stroke="#7ea0bd" stroke-width="1.6" fill="none">
-              <rect x="168" y="92" width="64" height="18" />
-              <rect x="176" y="58" width="48" height="14" />
-              <rect x="184" y="32" width="32" height="12" />
-            </g>
-            <g class="wave-l" opacity="0.15" fill="none" stroke="#e4572e" stroke-width="1.4">
-              <path d="M70 70 c-16 8 -16 22 0 30" />
-              <path d="M58 62 c-24 12 -24 34 0 46" />
-              <path d="M46 54 c-32 16 -32 46 0 62" />
-            </g>
-            <g class="wave-r" opacity="0.15" fill="none" stroke="#e4572e" stroke-width="1.4">
-              <path d="M330 70 c16 8 16 22 0 30" />
-              <path d="M342 62 c24 12 24 34 0 46" />
-              <path d="M354 54 c32 16 32 46 0 62" />
-            </g>
-            <circle id="blast-runner" cx="188" cy="168" r="8" fill="#e4572e" />
-            <text x="16" y="28" fill="#ece6d8" font-size="11" font-family="IBM Plex Mono, monospace" opacity="0.55">OPENCV / LANE</text>
+    <!-- 05 · CHECKPOINTS (pinned, horizontal) -->
+    <section class="cp" id="story" aria-label="Checkpoints">
+      <div class="cp-pin" id="cp-pin">
+        <div class="cp-track" id="cp-track">
+          <svg class="cp-line" aria-hidden="true" focusable="false">
+            <path class="tl tl-glow"></path>
+            <path class="tl tl-main"></path>
+            <path class="tl tl-dry"></path>
+            <circle class="cp-head" r="9" cx="0" cy="0"></circle>
           </svg>
-          <div class="blast-copy">
-            <p class="lane-label">LANE 02 / B.L.A.S.T</p>
-            <p class="dates">{blast.dates}</p>
-            <h2>{blast.name}</h2>
-            <p>{blast.fullName}. {blast.summary}</p>
-            <p><strong>Role.</strong> {blast.role.text}</p>
-            {blastBeats.map((beat, i) => (
-              <article class:list={["beat", i === 0 && "is-on"]} data-beat={String(i)}>
-                <h3>{beat.title}</h3>
-                <p>{beat.body}</p>
-              </article>
-            ))}
-            <ul class="stack">
-              {blast.tech.map((t) => (
-                <li class="chip">{t}</li>
-              ))}
-            </ul>
+          <Skid variant="a" class="skid-cp s1" />
+          <Skid variant="b" class="skid-cp s2" />
+          <Skid variant="c" class="skid-cp s3" />
+          <div class="cp-intro">
+            <h2 class="cp-title" data-skew>Check<br />points</h2>
+            <p class="cp-text">{story.lapIntro}</p>
+            <p class="cp-start" aria-hidden="true"><span>Start line</span> Kluang</p>
           </div>
+          <ol class="cps">
+            {timeline.map((cp, i) => (
+              <li class={`cp-item side-${photoSides[i]}`} id={`cp-${cp.id}`} style={`--y:${ys[i]}`}>
+                <span class="cp-num" aria-hidden="true">{no(i + 1)}</span>
+                <span class="cp-anchor" aria-hidden="true"></span>
+                <div class="cp-copy">
+                  <h3>{cp.title}</h3>
+                  <p>{cp.meta}</p>
+                </div>
+                {cp.photo && (
+                  <div class="snap">
+                    <Picture photo={cp.photo} sizes="320px" caption={false} />
+                  </div>
+                )}
+              </li>
+            ))}
+          </ol>
+          <div class="cp-end" aria-hidden="true"></div>
         </div>
       </div>
-      <div class="blast-mobile-wrap">
-        <p class="lane-label">LANE 02 / B.L.A.S.T</p>
-        <p class="dates">{blast.dates}</p>
-        <h2>{blast.name}</h2>
-        <p>{blast.summary}</p>
-        <p><strong>Role.</strong> {blast.role.text}</p>
-      <div class="blast-mobile">
-        {blastBeats.map((beat, i) => (
-          <article class="card-step">
-            <p class="lane-label">BEAT 0{i + 1}</p>
-            <h3>{beat.title}</h3>
-            <p>{beat.body}</p>
-          </article>
-        ))}
+    </section>
+
+    <!-- 06 · FINISH / START -->
+    <section class="finish" id="finish" aria-label="Speech closing">
+      <div class="finish-stage">
+        <Skid variant="b" class="skid-finish" />
+        <TrackLine class="finish-line-trk" tone="ink" pts="0.9,-0.02 0.7,0.16 0.12,0.2 0.06,0.5 0.3,0.7 0.8,0.78 0.9,1.02" ptsM="0.9,-0.02 0.5,0.1 0.06,0.3 0.2,0.6 0.9,0.8 0.9,1.02" w={9} />
+        <blockquote class="finish-quote">
+          <p class="fq" set:html={`<span class="fq-a">${s1}</span> <span class="fq-b">${s2}</span>`} />
+          <footer>{quote.source}</footer>
+        </blockquote>
+        <div class="checker" aria-hidden="true"></div>
       </div>
+    </section>
+
+    <!-- 07 · AWARDS -->
+    <section class="podium" id="achievements">
+      <h2 class="podium-title paint" data-skew>Awards</h2>
+
+      <div class="honours">
+        <article class="honour honour-lead" data-reveal>
+          <div class="honour-medal">
+            <Picture photo={photos.medal} sizes="(max-width: 899px) 60vw, 26vw" caption={false} />
+          </div>
+          <div class="honour-text">
+            <h3>{leadMain}</h3>
+            {leadAlt && <p class="honour-alt">{leadAlt}</p>}
+            <p class="meta">{leadAward.meta}</p>
+          </div>
+        </article>
+        <article class="honour honour-cimb" data-reveal>
+          <h3>{cimbAward.title}</h3>
+          <p class="meta">{cimbAward.meta}</p>
+          <p class="honour-body">{story.cimb.body}</p>
+        </article>
+        <article class="honour honour-gold" data-reveal>
+          <span class="gold-ghost" aria-hidden="true">Gold</span>
+          <h3>{goldAward.title}</h3>
+          <p class="meta">{goldAward.meta}</p>
+          <p class="honour-body">{blast.result}</p>
+        </article>
       </div>
-      {showPhotoSlots && (
-        <div class="section-copy">
-          {blast.photos.map((photo) => (
-            <p class="dates">{photo.caption}</p>
-          ))}
+
+      <div class="paddock">
+        <div class="pad-col pad-lead" data-reveal>
+          <h3>Leadership</h3>
+          <p class="org">{srn.org}</p>
+          <ol class="stair">
+            {srn.roles.map((role) => {
+              const year = role.dates || (role.title.startsWith("Appointed President") ? srn.presidentYear : "");
+              return (
+                <li>
+                  <span>{role.title}</span>
+                  {year ? <span class="meta">{year}</span> : null}
+                </li>
+              );
+            })}
+          </ol>
+          <ul class="plain">
+            {achievements.leadership.featured.map((a) => (
+              <li>
+                <span>{a.title}</span>
+                <span class="meta">{a.meta}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="pad-col pad-comm" data-reveal>
+          <h3>Community</h3>
+          <ul class="plain">
+            {achievements.community.featured.map((a) => (
+              <li>
+                <span>{a.title}</span>
+                <span class="meta">{a.meta}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="pad-col pad-edu" data-reveal>
+          <h3>Education</h3>
+          <ul class="plain">
+            {education.map((ed) => (
+              <li>
+                <span>{ed.programme}</span>
+                <span class="meta">{ed.school} · {ed.dates}{ed.meta ? ` · ${ed.meta}` : ""}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="replay" data-reveal>
+        <div class="replay-photo">
+          <Picture photo={story.leadPhoto} sizes="(max-width: 900px) 94vw, 720px" caption={true} />
+        </div>
+        <div class="replay-copy">
+          <h3>{story.title}</h3>
+          <p class="replay-meta">{story.date} · {story.role}</p>
+          <div class="video-wrap" data-youtube={story.youtube.id} data-start={String(story.youtube.start)}>
+            <button class="video-facade btn btn-primary magnetic" type="button"><span>Watch the speech</span></button>
+          </div>
+          <p class="replay-note">
+            Plays from YouTube at 2:37:40 ·
+            <a href={story.youtube.href} rel="noopener noreferrer">open on YouTube</a>
+          </p>
+        </div>
+      </div>
+
+      {more.length > 0 && (
+        <div class="also" data-reveal>
+          <h3>More campus and community</h3>
+          <ul class="also-list">
+            {more.map((a) => (
+              <li><span>{a.title}</span><span class="meta">{a.meta}</span></li>
+            ))}
+          </ul>
+          <Picture class="also-pic" photo={photos.ministry} sizes="(max-width: 900px) 70vw, 360px" />
         </div>
       )}
     </section>
 
-    <div class="quote-band" aria-label="Speech closing">
-      <div class="marquee">
-        <span>{quote.text} — {quote.source}</span>
-        <span>{quote.text} — {quote.source}</span>
-      </div>
-    </div>
-
-    <section class="section" id="work">
-      <p class="lane-mark wrap-mark">LANE 03 / WORK</p>
-      <div class="work-lead">
-        <p class="lane-label">LANE 03 / WORK</p>
-        <h2>Work</h2>
-        <p>Current outsourced HRMS work, live freelance back-end, then personal systems.</p>
-      </div>
-      {featuredWork.map((item) => (
-        <article class="work-pair reveal-on">
-          <div>
-            <span class="kind">{kindLabel[item.kind]}</span>
-            {item.dates && <p class="dates">{item.dates}</p>}
-            <h3>{item.title}</h3>
-            <p class="org">{item.org}</p>
-          </div>
-          <div class="work-item">
-            <p>{item.summary}</p>
-            {item.stackConfirmed && (
-              <ul class="stack">
-                {item.stack.map((t) => (
-                  <li class="chip">{t}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </article>
-      ))}
-      <div class="work-pair">
-        {midWork.map((item) => (
-          <article class="work-item reveal-on">
-            <span class="kind">{kindLabel[item.kind]}</span>
-            <h3>{item.title}</h3>
-            <p class="org">{item.org}</p>
-            <p>{item.summary}</p>
-            {item.stackConfirmed && item.stack.length > 0 && (
-              <ul class="stack reveal">
-                {item.stack.map((t) => (
-                  <li class="chip">{t}</li>
-                ))}
-              </ul>
-            )}
-            {showNotes && item.placeholderNote && (
-              <p role="note">{item.placeholderNote}</p>
-            )}
-          </article>
-        ))}
-      </div>
-      <div class="strip" aria-label="Personal projects">
-        {stripWork.map((item) => (
-          <article class="work-item reveal-on">
-            <span class="kind">{kindLabel[item.kind]}</span>
-            {item.dates && <p class="dates">{item.dates}</p>}
-            <h3>{item.title}</h3>
-            <p class="org">{item.org}</p>
-            <p>{item.summary}</p>
-            {item.stackConfirmed && (
-              <ul class="stack reveal">
-                {item.stack.map((t) => (
-                  <li class="chip">{t}</li>
-                ))}
-              </ul>
-            )}
-            {item.href && (
-              <p>
-                <a href={item.href} rel="noopener noreferrer">GitHub</a>
-              </p>
-            )}
-            {showNotes && item.placeholderNote && (
-              <p role="note">{item.placeholderNote}</p>
-            )}
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section class="section light" id="story">
-      <p class="lane-mark wrap-mark">LANE 04 / LAP</p>
-      <div class="section-copy">
-        <p class="lane-label">LANE 04 / LAP</p>
-        <h2>Checkpoints</h2>
-        <p>{story.awardNote} {story.role}. {story.speech}</p>
-        <p>
-          <a href={story.youtube.href} rel="noopener noreferrer">{story.youtube.label}</a>
-        </p>
-      </div>
-      <div class="timeline">
-        {timeline.map((cp) => (
-          <article class="checkpoint reveal-on" id={`cp-${cp.id}`}>
-            <div>
-              <span class="tape">{cp.mark}</span>
-              <h3>{cp.title}</h3>
-              <p>{cp.meta}</p>
-            </div>
-            {cp.photo && (
-              <div class="snap">
-                <Picture photo={cp.photo} sizes="(max-width: 800px) 90vw, 420px" caption={true} />
-              </div>
-            )}
-          </article>
-        ))}
-      </div>
-      <div class="section-copy">
-        <h3>{story.cimb.title}</h3>
-        <p>{story.cimb.body}</p>
-        <div class="video-wrap" data-youtube={story.youtube.id} data-start={String(story.youtube.start)}>
-          <button class="video-facade btn btn-ghost" type="button">
-            Load speech from YouTube (2:37:40)
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="achievements">
-      <p class="lane-mark wrap-mark">LANE 05 / PODIUM</p>
-      <div class="section-copy">
-        <p class="lane-label">LANE 05 / PODIUM</p>
-        <h2>Awards</h2>
-        <ul class="award-list">
-          {achievements.awards.featured.map((a) => (
-            <li>
-              <span>{a.title}</span>
-              <span class="meta">{a.meta}</span>
-            </li>
-          ))}
-        </ul>
-
-        <h3 class="block-title">Leadership</h3>
-        <p class="org">{srn.org}</p>
-        {srn.roles.map((role) => {
-          const year =
-            role.dates ||
-            (role.title.startsWith("Appointed President") ? srn.presidentYear : "");
-          return (
-            <p>
-              <strong>{role.title}</strong>
-              {year ? <span class="dates"> · {year}</span> : null}
-            </p>
-          );
-        })}
-        <ul class="award-list">
-          {achievements.leadership.featured.map((a) => (
-            <li>
-              <span>{a.title}</span>
-              <span class="meta">{a.meta}</span>
-            </li>
-          ))}
-        </ul>
-
-        <h3 class="block-title">Community</h3>
-        <ul class="award-list">
-          {achievements.community.featured.map((a) => (
-            <li>
-              <span>{a.title}</span>
-              <span class="meta">{a.meta}</span>
-            </li>
-          ))}
-        </ul>
-
-        <ul class="award-list">
-          {education.map((ed) => (
-            <li>
-              <span>{ed.programme} · {ed.school}</span>
-              <span class="meta">{ed.dates}{ed.meta ? ` · ${ed.meta}` : ""}</span>
-            </li>
-          ))}
-        </ul>
-
-        {hasMore && (
-          <details class="more">
-            <summary>More campus and community</summary>
-            <h3 class="block-title">Awards</h3>
-            <ul class="award-list">
-              {achievements.awards.more.map((a) => (
-                <li>
-                  <span>{a.title}</span>
-                  <span class="meta">{a.meta}</span>
-                </li>
-              ))}
-            </ul>
-            <h3 class="block-title">Leadership</h3>
-            <ul class="award-list">
-              {achievements.leadership.more.map((a) => (
-                <li>
-                  <span>{a.title}</span>
-                  <span class="meta">{a.meta}</span>
-                </li>
-              ))}
-            </ul>
-            <h3 class="block-title">Community</h3>
-            <ul class="award-list">
-              {achievements.community.more.map((a) => (
-                <li>
-                  <span>{a.title}</span>
-                  <span class="meta">{a.meta}</span>
-                </li>
-              ))}
-            </ul>
-            <Picture photo={photos.ministry} sizes="(max-width: 800px) 100vw, 640px" />
-          </details>
-        )}
-      </div>
-    </section>
-
-    <section class="section" id="contact">
-      <p class="lane-mark wrap-mark">LANE 06 / PIT</p>
-      <div class="section-copy">
-        <p class="lane-label">LANE 06 / PIT</p>
-        <h2>Contact</h2>
-        <p>Email, LinkedIn, or GitHub.</p>
-        <ul class="contact-list">
-          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-          <li><a href={site.linkedin} rel="noopener noreferrer">linkedin.com/in/mfdaus</a></li>
-          <li><a href={site.github} rel="noopener noreferrer">github.com/MFDaus47</a></li>
-        </ul>
-      </div>
+    <!-- 08 · CONTACT -->
+    <section class="contact" id="contact">
+      <TrackLine
+        pts="0.1,-0.02 0.2,0.2 0.06,0.42 0.2,0.6 0.14,0.8"
+        ptsM="0.1,-0.02 0.2,0.16 0.06,0.34 0.16,0.5"
+        w={6}
+      />
+      <h2 class="contact-title paint" data-skew>Contact</h2>
+      <ul class="contact-links">
+        <li class="c-mail">
+          <a class="magnetic" href={`mailto:${site.email}`}><span>{site.email}</span></a>
+          <svg class="c-ring" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M70 20 C 200 2, 420 0, 540 20 C 604 32, 600 92, 530 102 C 420 120, 190 120, 80 104 C 6 92, 0 38, 66 22 C 110 10, 210 4, 300 3" />
+          </svg>
+        </li>
+        <li><a class="magnetic" href={site.linkedin} rel="noopener noreferrer"><span>linkedin.com/in/mfdaus</span></a></li>
+        <li><a class="magnetic" href={site.github} rel="noopener noreferrer"><span>github.com/MFDaus47</span></a></li>
+      </ul>
     </section>
   </main>
+
   <footer class="site-footer">
-    <div class="section-copy">
-      <p>{site.shortName} · Kluang, Johor.</p>
-    </div>
+    <p>{site.shortName} · Kluang, Johor.</p>
+    <a href="#grid">Back to the grid</a>
   </footer>
+
   <script>
     const facades = document.querySelectorAll<HTMLElement>("[data-youtube]");
     facades.forEach((wrap) => {

@@ -1,10 +1,15 @@
 ---
-import "@fontsource/barlow-condensed/latin-600.css";
+import "@fontsource/barlow-condensed/latin-800-italic.css";
 import "@fontsource/barlow-condensed/latin-700.css";
 import "@fontsource-variable/source-sans-3/wght.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "../styles/global.css";
 import { site, nav } from "../content";
+// preload the faces the hero paints with, so the name does not reflow after first paint
+import barlow800i from "@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2?url";
+import barlow700 from "@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2?url";
+import sourceSans from "@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2?url";
+import plexMono from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url";
 
 interface Props {
   title?: string;
@@ -38,9 +43,14 @@ const og = new URL(site.ogImage, site.url).toString();
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={og} />
-    <meta name="theme-color" content="#10100e" />
+    <meta name="theme-color" content="#12110f" />
     <meta name="color-scheme" content="dark" />
     <meta name="robots" content="index,follow" />
+    <script is:inline>document.documentElement.classList.add("js");</script>
+    {[barlow800i, barlow700, sourceSans, plexMono].map((href) => (
+      <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />
+    ))}
+    <slot name="head" />
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
       "@type": "Person",
@@ -71,6 +81,7 @@ const og = new URL(site.ogImage, site.url).toString();
           ))}
         </nav>
       </div>
+      <i class="progress" aria-hidden="true"></i>
     </header>
     <slot />
     <script>
@@ -80,7 +91,15 @@ const og = new URL(site.ogImage, site.url).toString();
       toggle?.addEventListener("click", () => {
         const open = nav?.classList.toggle("is-open");
         toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        document.querySelector(".site-header")?.classList.toggle("menu-open", !!open);
       });
+      nav?.querySelectorAll("a").forEach((a) =>
+        a.addEventListener("click", () => {
+          nav.classList.remove("is-open");
+          toggle?.setAttribute("aria-expanded", "false");
+          document.querySelector(".site-header")?.classList.remove("menu-open");
+        }),
+      );
     </script>
   </body>
 </html>

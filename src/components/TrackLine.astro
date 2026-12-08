@@ -1,0 +1,30 @@
+---
+/**
+ * One section's stretch of the racing line.
+ * `pts` are normalised "x,y" pairs (0..1 of the parent section) separated by spaces.
+ * motion.ts turns them into a smooth path in real pixels, so the line stays
+ * uniformly scaled at any viewport and the joins between sections line up.
+ */
+interface Props {
+  pts: string;
+  ptsM?: string;
+  tone?: "orange" | "ink" | "chalk";
+  class?: string;
+  /** stroke width in px (desktop) */
+  w?: number;
+}
+const { pts, ptsM, tone = "orange", class: className, w = 7 } = Astro.props;
+---
+
+<svg
+  class:list={["track-line", `tone-${tone}`, className]}
+  data-pts={pts}
+  data-pts-m={ptsM ?? pts}
+  style={`--w:${w}px`}
+  aria-hidden="true"
+  focusable="false"
+>
+  <path class="tl tl-glow"></path>
+  <path class="tl tl-main"></path>
+  <path class="tl tl-dry"></path>
+</svg>

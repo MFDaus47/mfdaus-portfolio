@@ -24,19 +24,21 @@ const fallback = `/photos/${photo.id}-${photo.variants[photo.variants.length - 1
 ---
 
 <figure class:list={["pic", className]}>
-  <picture>
-    <source type="image/avif" srcset={srcset("avif")} sizes={sizes} />
-    <source type="image/webp" srcset={srcset("webp")} sizes={sizes} />
-    <img
-      src={fallback}
-      alt={photo.alt}
-      width={photo.width}
-      height={photo.height}
-      loading={eager ? "eager" : "lazy"}
-      decoding={eager ? "sync" : "async"}
-      fetchpriority={eager ? "high" : "low"}
-      sizes={sizes}
-    />
-  </picture>
+  <div class="frame">
+    <picture>
+      <source type="image/avif" srcset={srcset("avif")} sizes={sizes} />
+      <source type="image/webp" srcset={srcset("webp")} sizes={sizes} />
+      <img
+        src={fallback}
+        alt={photo.alt}
+        width={photo.width}
+        height={photo.height}
+        loading={eager ? "eager" : "lazy"}
+        decoding={eager ? "sync" : "async"}
+        fetchpriority={eager ? "high" : "low"}
+        sizes={sizes}
+      />
+    </picture>
+  </div>
   {caption && <figcaption>{photo.caption}</figcaption>}
 </figure>

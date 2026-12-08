@@ -106,6 +106,8 @@ export const hero = {
   kicker: "Back-end developer · CIMB ASEAN Scholar · UTHM",
   statement:
     "I build back-end systems that keep people on course — from live platforms for Johor STEM Hub and ScholarshipInfoMY to a wearable that lets visually impaired sprinters run without a guide.",
+  statementShort: "I build back-end systems that keep people on course.",
+  captionShort: "Graduate representative speech, 25th Convocation, 6 December 2025.",
   location: "Kluang, Johor, Malaysia",
   status: "Open to internships and junior back-end roles",
   photo: photos.speech,
@@ -262,6 +264,8 @@ export const story = {
   sector: "S04",
   title: "Anugerah Canselor",
   date: "6 December 2025",
+  lapIntro:
+    "The lap starts in Kluang, at a day school where UTHM was the first choice. Seven checkpoints later it reaches the convocation stage.",
   awardNote:
     "Chancellor’s Award, Diploma in Information Technology, UTHM 25th Convocation (Istiadat Konvokesyen ke-25).",
   role: "Graduate representative",
@@ -386,8 +390,8 @@ export const education = [
 export const nav = [
   { href: "#blast", label: "BLAST" },
   { href: "#work", label: "Work" },
-  { href: "#story", label: "Story" },
-  { href: "#achievements", label: "Achievements" },
+  { href: "#story", label: "Checkpoints" },
+  { href: "#achievements", label: "Awards" },
   { href: "#contact", label: "Contact" },
 ] as const;
 
