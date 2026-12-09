@@ -1754,7 +1754,11 @@ html {
   margin-top: -8.5vw;
   z-index: 3;
   transform: rotate(3.2deg);
-  filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.55));
+}
+/* box-shadow, not filter: drop-shadow(). The photo is a plain rectangle, so it looks the same,
+   but a filter makes the browser re-raster the whole blurred subtree while the card fades in. */
+.honour-medal .frame {
+  box-shadow: 0 22px 28px rgba(0, 0, 0, 0.55);
 }
 .honour-medal .pic {
   --frame: #d9532a;

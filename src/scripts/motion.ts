@@ -91,8 +91,10 @@ type CpLine = {
   total: number;
   intro: number;
   built: boolean;
+  /** last head position, or null while the line is drawn in full (reduced motion) */
+  lastX: number | null;
 };
-const cp: CpLine = { setHead: () => {}, total: 0, intro: 0, built: false };
+const cp: CpLine = { setHead: () => {}, total: 0, intro: 0, built: false, lastX: null };
 
 function buildCheckpointLine() {
   const track = $("#cp-track");
@@ -138,8 +140,15 @@ function buildCheckpointLine() {
   const xs = P.map((p) => p[0]);
   for (let i = 1; i <= N; i++) if (xs[i] < xs[i - 1]) xs[i] = xs[i - 1];
 
+  // Measure the real path once per build. Calling gsap.set({ drawSVG }) every frame made DrawSVG
+  // re-run getTotalLength() + getBBox() on this very long path on each scroll tick (top JS cost in the run).
+  const len = paths[0]?.getTotalLength() ?? L;
+  paths.forEach((p) => (p.style.strokeDasharray = `${len.toFixed(1)} ${(len + 40).toFixed(1)}`));
+
   let lastOn = -1;
+  let lastLo = -1;
   cp.setHead = (x: number) => {
+    cp.lastX = x;
     let lo = 0;
     let hi = N;
     while (lo < hi) {
@@ -147,8 +156,16 @@ function buildCheckpointLine() {
       if (xs[mid] < x) lo = mid + 1;
       else hi = mid;
     }
+    if (lo === lastLo) return; // scrub smoothing calls this every tick; skip identical writes
+    lastLo = lo;
     const f = cum[lo] / L;
-    gsap.set(paths, { drawSVG: `0% ${(f * 100).toFixed(2)}%` });
+    const off = (len * (1 - f)).toFixed(1);
+    // a zero-length dash with round caps still paints a dot, so hide the line until it has length
+    const vis = f <= 0.002 ? "hidden" : "visible";
+    paths.forEach((p) => {
+      p.style.strokeDashoffset = off;
+      p.style.visibility = vis;
+    });
     head.setAttribute("cx", P[lo][0].toFixed(1));
     head.setAttribute("cy", P[lo][1].toFixed(1));
     head.style.opacity = f <= 0.002 || f >= 0.999 ? "0" : "1";
@@ -164,6 +181,8 @@ function buildCheckpointLine() {
   cp.total = w;
   cp.intro = introW;
   cp.built = true;
+  // a rebuild (resize, fonts) changes the path length, so re-apply the last head position
+  if (cp.lastX !== null) cp.setHead(cp.lastX);
 }
 
 /* -------------------------------------------------------------------------
@@ -319,6 +338,13 @@ function stillMode() {
   }
   $$(".beat").forEach((b) => b.classList.add("is-active"));
   $$(".cp-item").forEach((i) => i.classList.add("is-on"));
+  // the run's line is drawn with plain dash styles (not GSAP), so clear them here
+  cp.lastX = null;
+  $$<SVGPathElement>(".cp-line path.tl").forEach((p) => {
+    p.style.strokeDasharray = "";
+    p.style.strokeDashoffset = "";
+    p.style.visibility = "";
+  });
   const prog = $<HTMLElement>(".progress");
   if (prog) prog.style.transform = "scaleX(1)";
 }
@@ -455,23 +481,52 @@ function initCounts() {
 }
 
 /* ---- B.L.A.S.T lane diagram ---- */
-let runnerPath: SVGPathElement | null = null;
-function placeRunner(p: number) {
+// The lane path never changes (fixed viewBox), so sample it once. Before, every scroll update ran
+// getTotalLength() + 3x getPointAtLength() + a DrawSVG set (another getTotalLength + getBBox),
+// plus four querySelector calls.
+type Lane = {
+  path: SVGPathElement;
+  runner: SVGGElement | null;
+  cone: SVGElement | null;
+  cues: SVGGElement[];
+  L: number;
+  pts: DOMPoint[];
+};
+let lane: Lane | null = null;
+const LANE_STEPS = 240;
+function getLane(): Lane | null {
+  if (lane) return lane;
   const svg = $<SVGSVGElement>(".lane-svg");
-  runnerPath ??= $<SVGPathElement>(".run-trail");
-  if (!svg || !runnerPath) return;
-  const L = runnerPath.getTotalLength();
-  const at = Math.max(0, Math.min(1, p)) * L;
-  const a = runnerPath.getPointAtLength(at);
-  const b = runnerPath.getPointAtLength(Math.min(L, at + 3));
-  const back = runnerPath.getPointAtLength(Math.max(0, at - 3));
+  const path = $<SVGPathElement>(".run-trail");
+  if (!svg || !path) return null;
+  const L = path.getTotalLength();
+  const pts = Array.from({ length: LANE_STEPS + 1 }, (_, i) => path.getPointAtLength((i / LANE_STEPS) * L));
+  path.style.strokeDasharray = `${L.toFixed(1)} ${(L + 40).toFixed(1)}`;
+  lane = { path, runner: $<SVGGElement>(".runner", svg), cone: $<SVGElement>(".cone", svg), cues: $$<SVGGElement>(".cue", svg), L, pts };
+  return lane;
+}
+/** point at fraction u of the lane, linearly interpolated from the lookup table */
+function lanePoint(pts: DOMPoint[], u: number) {
+  const t = Math.max(0, Math.min(1, u)) * LANE_STEPS;
+  const i = Math.min(LANE_STEPS - 1, Math.floor(t));
+  const k = t - i;
+  return { x: pts[i].x + (pts[i + 1].x - pts[i].x) * k, y: pts[i].y + (pts[i + 1].y - pts[i].y) * k };
+}
+function placeRunner(p: number) {
+  const ln = getLane();
+  if (!ln) return;
+  const u = Math.max(0, Math.min(1, p));
+  const d = 3 / ln.L; // look 3px either side for the heading, as before
+  const a = lanePoint(ln.pts, u);
+  const b = lanePoint(ln.pts, u + d);
+  const back = lanePoint(ln.pts, u - d);
   const ang = (Math.atan2(b.x - back.x, -(b.y - back.y)) * 180) / Math.PI;
-  $<SVGGElement>(".runner", svg)?.setAttribute("transform", `translate(${a.x.toFixed(1)} ${a.y.toFixed(1)})`);
-  $<SVGElement>(".cone", svg)?.setAttribute("transform", `rotate(${ang.toFixed(1)})`);
-  $$<SVGGElement>(".cue", svg).forEach((c) =>
-    c.setAttribute("transform", `translate(${a.x.toFixed(1)} ${a.y.toFixed(1)})`),
-  );
-  gsap.set(runnerPath, { drawSVG: `0% ${(p * 100).toFixed(2)}%` });
+  const at = `translate(${a.x.toFixed(1)} ${a.y.toFixed(1)})`;
+  ln.runner?.setAttribute("transform", at);
+  ln.cone?.setAttribute("transform", `rotate(${ang.toFixed(1)})`);
+  ln.cues.forEach((c) => c.setAttribute("transform", at));
+  ln.path.style.strokeDashoffset = (ln.L * (1 - u)).toFixed(1);
+  ln.path.style.visibility = u <= 0.002 ? "hidden" : "visible";
 }
 
 function initLane() {
@@ -706,37 +761,74 @@ function initMagnetic() {
       rx: ring ? gsap.quickTo(ring, "x", { duration: 0.5, ease: "power3.out" }) : null,
       ry: ring ? gsap.quickTo(ring, "y", { duration: 0.5, ease: "power3.out" }) : null,
       on: false,
+      near: false,
     };
   });
+  if (!items.length) return;
+  type Item = (typeof items)[number];
+
+  // Only links on or near the screen are measured at all (was: getBoundingClientRect on every link, every move).
+  const io = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        const m = items.find((i) => i.el === e.target);
+        if (m) m.near = e.isIntersecting;
+      }),
+    { rootMargin: "80px 0px" },
+  );
+  items.forEach((m) => io.observe(m.el));
+
+  const release = (m: Item) => {
+    m.on = false;
+    m.x(0);
+    m.y(0);
+    m.ix?.(0);
+    m.iy?.(0);
+    m.rx?.(0);
+    m.ry?.(0);
+  };
+
+  let px = 0;
+  let py = 0;
+  let queued = false;
+  const update = () => {
+    queued = false;
+    items.forEach((m) => {
+      if (!m.near) {
+        if (m.on) release(m);
+        return;
+      }
+      const r = m.el.getBoundingClientRect();
+      // r already includes the pull we applied. Measure from the resting position instead, or the
+      // link chases its own moving centre and wobbles before it settles (the contact-section lag).
+      const cx = r.left + r.width / 2 - Number(gsap.getProperty(m.el, "x"));
+      const cy = r.top + r.height / 2 - Number(gsap.getProperty(m.el, "y"));
+      const dx = px - cx;
+      const dy = py - cy;
+      const reach = Math.max(r.width, r.height) * 0.5 + 56;
+      if (dx * dx + dy * dy < reach * reach) {
+        m.on = true;
+        m.x(dx * 0.28);
+        m.y(dy * 0.34);
+        m.ix?.(dx * 0.12);
+        m.iy?.(dy * 0.14);
+        m.rx?.(dx * 0.28);
+        m.ry?.(dy * 0.34);
+      } else if (m.on) release(m);
+    });
+  };
+
+  // High-rate mice fire pointermove several times per frame. Keep only the latest position and do
+  // the layout reads once, at the start of the next frame, before GSAP's writes in the same frame.
   window.addEventListener(
     "pointermove",
     (e) => {
-      items.forEach((m) => {
-        const r = m.el.getBoundingClientRect();
-        if (r.bottom < -80 || r.top > window.innerHeight + 80) return;
-        const cx = r.left + r.width / 2;
-        const cy = r.top + r.height / 2;
-        const dx = e.clientX - cx;
-        const dy = e.clientY - cy;
-        const reach = Math.max(r.width, r.height) * 0.5 + 56;
-        if (Math.hypot(dx, dy) < reach) {
-          m.on = true;
-          m.x(dx * 0.28);
-          m.y(dy * 0.34);
-          m.ix?.(dx * 0.12);
-          m.iy?.(dy * 0.14);
-          m.rx?.(dx * 0.28);
-          m.ry?.(dy * 0.34);
-        } else if (m.on) {
-          m.on = false;
-          m.x(0);
-          m.y(0);
-          m.ix?.(0);
-          m.iy?.(0);
-          m.rx?.(0);
-          m.ry?.(0);
-        }
-      });
+      px = e.clientX;
+      py = e.clientY;
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(update);
+      }
     },
     { passive: true },
   );
